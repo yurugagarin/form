@@ -2587,6 +2587,51 @@ html.dark .wbnote{color:#a49889}
 @media(max-width:400px){.gtabs .gt .lb{font-size:9.6px;letter-spacing:-.3px}}
 @media(max-width:360px){.gtabs .gt .lb{font-size:9px}}
 .motd .mjtrack{max-width:640px}.motd .mjpace{max-width:640px}
+
+/* ============ v108 · MUAF SEANS ============
+   Sakin, nötr: kırmızı/turuncu yok. Takvimde kesik çerçeve, ekranda gri bant. */
+.exmban{margin:10px 0 0;padding:11px 14px;border-radius:12px;border:1.5px dashed rgba(120,110,95,.45);
+  background:rgba(120,110,95,.07);color:#6f665a;font-size:12.5px;line-height:1.5}
+.exmban b{display:block;color:#4f4840;font-size:13px;margin-bottom:2px}
+.exmlink{display:inline-block;margin-top:6px;border:0;background:none;padding:0;color:#4f4840;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.exmctl{margin:14px 0 4px}
+.exmsw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;
+  padding:12px 14px;border-radius:12px;border:1.5px dashed rgba(120,110,95,.4);background:rgba(120,110,95,.05)}
+.exmctl.on .exmsw{border-style:solid;border-color:rgba(120,110,95,.55);background:rgba(120,110,95,.1)}
+.exmtog{flex:none;width:40px;height:24px;border-radius:12px;background:rgba(120,110,95,.3);position:relative;transition:background .2s}
+.exmtog::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.exmctl.on .exmtog{background:#6f665a}
+.exmctl.on .exmtog::after{transform:translateX(16px)}
+.exmtx{flex:1;min-width:0}
+.exmtx b{display:block;font-size:13.5px}
+.exmtx i{display:block;font-style:normal;font-size:11.5px;color:#8a8070;margin-top:2px;line-height:1.35}
+.exmdlg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px}
+.exmbg{position:absolute;inset:0;background:rgba(30,26,22,.45)}
+.exmbox{position:relative;width:100%;max-width:400px;background:#fbf8f2;border-radius:18px;padding:20px 18px 16px;
+  box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.exmh{font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#2f2a24}
+.exmd{font-size:12px;color:#8a8070;margin:3px 0 10px;font-weight:700}
+.exmp{font-size:13px;line-height:1.55;color:#4f4840}
+.exml{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8070;font-weight:700;margin:12px 0 5px}
+.exmbtn{display:flex;gap:8px;margin-top:14px}
+.exmbtn .mbtn{flex:1;margin:0}
+.gcell.exm{background:transparent;color:#6f665a;outline:1.5px dashed rgba(120,110,95,.55);outline-offset:-2px}
+.nc.exm{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(120,110,95,.5)}
+.nc.exm .cd::after,.cell.exm::after,.mcal .mc.exm::after{content:'M';font-size:8px;font-weight:800;margin-left:2px;opacity:.7}
+.cell.exm,.mcal .mc.exm{background:transparent!important;box-shadow:inset 0 0 0 1.5px rgba(120,110,95,.55)}
+html.dark .exmban{background:rgba(200,190,170,.06);border-color:rgba(200,190,170,.3);color:#b9ae9c}
+html.dark .exmban b,html.dark .exmlink{color:#d9cfbd}
+html.dark .exmsw{border-color:rgba(200,190,170,.3);background:rgba(200,190,170,.04)}
+html.dark .exmctl.on .exmsw{border-color:rgba(200,190,170,.45);background:rgba(200,190,170,.09)}
+html.dark .exmtog{background:rgba(200,190,170,.25)}
+html.dark .exmctl.on .exmtog{background:#a89d8a}
+html.dark .exmtx i,html.dark .exmd,html.dark .exml{color:#9c917f}
+html.dark .exmbox{background:#24211d}
+html.dark .exmh{color:#eee4d2}
+html.dark .exmp{color:#cfc5b3}
+html.dark .gcell.exm{color:#b9ae9c;outline-color:rgba(200,190,170,.4)}
+html.dark .nc.exm,html.dark .cell.exm,html.dark .mcal .mc.exm{box-shadow:inset 0 0 0 1.5px rgba(200,190,170,.4)}
 </style>
 </head>
 <body>
@@ -2988,6 +3033,12 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-06',
+  t:'Muaf seans (v108)',
+  y:['Bir antrenman seansı “muaf” işaretlenebiliyor: setleri, kiloları, tekrarları, RIR’ı ve notu kayıtlı kalıyor ama hiçbir kıyasta, öneride, rekorda ve istatistikte kullanılmıyor. Seyahat dönüşü, hastalık gibi temsil etmeyen seanslar için.',
+     'Yeri: Takvim → Puan görünümü → güne dokun (Gün Puanı) ya da oradan Antrenman dökümü → en altta “Muaf seans” anahtarı. Anahtara dokununca onay penceresi açılır; sebep yazılır (varsayılan “Seyahat dönüşü”). Aynı anahtarla geri alınır, her şey eski haline döner.',
+     'Muaf seans şunlardan çıkar: geçen seans kartı ve “geçen sefer” satırları, sonraki seans önerisi ve ilerleme kararları, ağırlık artırma durumu, rekorlar, güç endeksi, haftalık güç, göreli güç, kas grubu gücü, seans puanı ve etiketi, gün puanındaki antrenman kalemi, hacim, haftalık efektif set (yapılan ve hedef), seans süresi ortalamaları, uyku → performans, gündüz uykusu listesi, antrenman sayaçları (yapılan da kaçan da sayılmaz, “· 1 muaf” diye ayrıca yazılır).',
+     'O günün kilosu, kalorisi, adımı, uykusu ve takviyesi bütün hesaplarda aynen kalır. Takvimde kırmızı değil, kesik çerçeveyle görünür. Raporda seans “MUAF · istatistik dışı” etiketiyle bütün setleri ve notuyla durur; sonda MUAF SEANSLAR listesi var. Bayrak gün kaydının içinde olduğu için Gist senkronuyla taşınır.']},
  {d:'2026-11-18',
   t:'GitHub yedeği: bağlantı kopunca uyarı yok (v107)',
   y:['Antrenmanda “GitHub yedeği yazılamadı: Load failed” çıkıyordu. Bu, o an internetin kopmasıydı; yedek bozuk değildi. Artık bağlantı hatasında uyarı çıkmıyor, yedek birkaç dakika sonra kendiliğinden tekrar deneniyor.',
@@ -4630,6 +4681,76 @@ function evalEx(sets,tgt,prev){
   else{st='dusuk';label='eksik';color=C.orange;bg='rgba(239,90,30,.13)';}
   return{state:st,vol:vol,done:inRange,perf:perf,up:up,need:need,label:label,color:color,bg:bg};
 }
+/* ============ v108 · MUAF SEANS ============
+   S.days[d].exm = {on:true, why:'Seyahat dönüşü', t:ms}. Seansın setleri, kilo/tekrar/RIR
+   kayıtları ve notu olduğu gibi kalır; yalnız bayrak eklenir. Bayrağı olmayan eski kayıtlar
+   muaf değildir. Bayrak gün kaydının içinde durduğu için Gist senkronu ve yedekle taşınır.
+   TEK KAPI: istatistik, kıyas, öneri ve rekor kodu seans verisini exOf(d) üzerinden okur;
+   muaf günde boş döner. sessionEval() muaf günde {empty:true, exm:…} döner, böylece seansa
+   bakan bütün sayaçlar (hacim, süre, uyku → performans, efektif set…) onu kendiliğinden atlar.
+   Muafiyet yalnız antrenman içindir: o günün kilosu, kalorisi, adımı, uykusu ve takviyesi
+   bütün hesaplarda aynen kalır. Ekranda gün kendi setleriyle görünür, kıyas ve puan olmadan. */
+var EXM_DEF='Seyahat dönüşü';
+function exmOf(d){var r=S.days[d];return (r&&r.exm&&r.exm.on)?r.exm:null;}
+function exmWhy(d){var m=exmOf(d);return m?(String(m.why||'').trim()||EXM_DEF):'';}
+function exOf(d){return exmOf(d)?{}:((S.days[d]&&S.days[d].ex)||{});}
+/* gün detayındaki anahtar: yalnız set girilmiş bir antrenman gününde görünür.
+   Dokununca hemen değişmez — uygulamanın kendi onay penceresi açılır (exmAskOpen). */
+function exmCtl(d){
+  var dt=effDt(d),t=dt?PROGRAM[dt]:null;
+  if(!t||!t.ex.length||!loggedSets(S.days[d]))return '';
+  var on=!!exmOf(d);
+  return '<div class="exmctl'+(on?' on':'')+'">'+
+    '<button class="exmsw" data-a="exmask" data-d="'+d+'" role="switch" aria-checked="'+on+'" aria-label="Muaf seans">'+
+      '<span class="exmtog"></span>'+
+      '<span class="exmtx"><b>Muaf seans</b><i>'+(on
+        ?esc(exmWhy(d))+' · setler kayıtlı, hiçbir hesapta kullanılmıyor'
+        :'Seans kayıtlı kalır ama kıyas, öneri, rekor ve istatistiklerden çıkar')+'</i></span></button></div>';
+}
+var exmAsk=null;
+function exmAskOpen(d){
+  exmAsk={d:d,on:!exmOf(d)};
+  var on=exmAsk.on,dt=dtOf(d)||effDt(d),nm=(dt&&PROGRAM[dt])?PROGRAM[dt].short:'Antrenman';
+  var why=exmOf(d)?exmWhy(d):EXM_DEF;
+  var h='<div id="exmdlg" class="exmdlg" role="dialog" aria-modal="true" aria-labelledby="exmh">'+
+    '<div class="exmbg" data-a="exmno"></div><div class="exmbox">'+
+    '<div class="exmh" id="exmh">'+(on?'Bu seansı muaf yap?':'Muafiyeti kaldır?')+'</div>'+
+    '<div class="exmd">'+esc(nm)+' · '+esc(flong(d))+'</div>'+
+    (on
+      ?'<div class="exmp">Setler, kilolar, tekrarlar, RIR ve not <b>silinmez</b>. Bu seans geçen seans kıyasında, '+
+        'sonraki seans önerisinde, rekorlarda, güç endeksinde, hacimde, süre ortalamasında ve uyku analizinde '+
+        '<b>kullanılmaz</b>; puanlanmaz, eksik de sayılmaz. O günün kilosu, kalorisi, adımı ve uykusu hesaplarda kalır.</div>'+
+        '<label class="exml" for="exmwhy">Sebep</label>'+
+        '<input id="exmwhy" class="ginp" maxlength="60" value="'+esc(why)+'" autocomplete="off">'
+      :'<div class="exmp">Seans yeniden bütün kıyaslara, önerilere, rekorlara ve istatistiklere girer — her şey muaf yapılmadan önceki haline döner.</div>')+
+    '<div class="exmbtn"><button class="mbtn" data-a="exmno">Vazgeç</button>'+
+      '<button class="mbtn dark" data-a="exmok">'+(on?'Muaf yap':'Muafiyeti kaldır')+'</button></div>'+
+    '</div></div>';
+  var old=document.getElementById('exmdlg');if(old)old.remove();
+  app.insertAdjacentHTML('beforeend',h);      /* tıklamalar app'in olay dağıtıcısından geçsin */
+  var inp=document.getElementById('exmwhy');if(inp)try{inp.focus();inp.select();}catch(e){}
+}
+function exmAskClose(){exmAsk=null;var el=document.getElementById('exmdlg');if(el)el.remove();}
+function exmApply(){
+  if(!exmAsk)return;
+  var d=exmAsk.d,r=touch(d);
+  if(exmAsk.on){
+    var inp=document.getElementById('exmwhy'),why=inp?String(inp.value||'').trim().slice(0,60):'';
+    r.exm={on:true,why:why||EXM_DEF,t:Date.now()};
+  }else delete r.exm;                     /* bayrak yoksa muaf değil: eski haline döner */
+  var on=exmAsk.on;exmAskClose();
+  save(d);
+  if(phone())gymPaint();else render();
+  var dl=document.getElementById('dlayer');if(dl)dl.outerHTML=detailLayer();
+  toast(on?'seans muaf — istatistik dışı':'muafiyet kaldırıldı');
+}
+/* o günün ekranında: kıyas, puan ve öneri yerine tek sakin bant */
+function exmBanner(d){
+  if(!exmOf(d))return '';
+  return '<div class="exmban"><b>Muaf seans · '+esc(exmWhy(d))+'</b>'+
+    'Setler ve not kayıtlı ama bu seans hiçbir kıyasta, öneride, rekorda ve istatistikte kullanılmıyor. '+
+    '<button class="exmlink" data-a="dopen" data-kind="score" data-key="'+d+'">Muafiyeti yönet ›</button></div>';
+}
 var _pc={},_sc={},_lf=null;
 function prevSession(name,before,dt){
   var ck=name+'|'+before+'|'+(dt||''); if(ck in _pc)return _pc[ck];
@@ -4641,7 +4762,7 @@ function prevSession(name,before,dt){
   for(var pass=0;pass<2&&!out;pass++)
   for(var i=0;i<ks.length;i++){
     if(pass===0&&isDeload(ks[i]))continue;
-    var sets=(D(ks[i]).ex||{})[name];
+    var sets=exOf(ks[i])[name];
     if(sets){var f=sets.filter(function(s){return s.kg!=null&&s.rep!=null;});
       if(f.length){var v=0;f.forEach(function(s){v+=s.kg*s.rep;});
         out={date:ks[i],vol:v,sets:f,dt:dtOf(ks[i]),
@@ -4676,7 +4797,8 @@ function prevSess(name,before){
 function wSets(sets){return (sets||[]).filter(function(s){return s&&s.kg!=null&&s.rep!=null&&s.rep>=1;});}
 function avgE1(f){if(!f.length)return null;var t=0;f.forEach(function(s){t+=e1rm(s.kg,s.rep);});return t/f.length;}
 function exCmp(name,d,dt,need){
-  var cur=wSets((D(d).ex||{})[name]);
+  if(exmOf(d))return {st:'exm'};          /* v108: muaf seans kıyaslanmaz */
+  var cur=wSets(exOf(d)[name]);
   if(!cur.length)return {st:'none'};
   if(isDeload(d))return {st:'dl'};
   if(need&&cur.length<need)return {st:'part',n:cur.length,need:need};
@@ -4708,6 +4830,7 @@ function cmpTxt(c,sh){
   if(c.st==='part')return {t:c.n+' / '+c.need+' set',col:C.amber};
   if(c.st==='new')return {t:sh?'ilk seans':'ilk seans · kıyas yok',col:THC.c21};
   if(c.st==='dl')return {t:'deload',col:C.teal};
+  if(c.st==='exm')return {t:'muaf',col:THC.c21};
   return {t:'girilmedi',col:THC.c28};
 }
 function tallyH(p){
@@ -4724,6 +4847,8 @@ function tallyH(p){
    Tamamlama yüzdesi (q) gün puanında kalıyor — orada ölçtüğü şey doğru: devamlılık. */
 function sessPerf(d,dt){
   dt=dt||dtOf(d);var t=dt?PROGRAM[dt]:null;if(!t||!t.ex.length)return null;
+  if(exmOf(d))return {key:'muaf',verdict:'Muaf seans · '+exmWhy(d),vcolor:THC.c21,exm:true,
+    up:0,eq:0,dn:0,nw:0,part:0,none:0,need:0,done:0,rows:[],dl:false,n:0,comp:0,avg:null};
   var o={up:0,eq:0,dn:0,nw:0,part:0,none:0,need:0,done:0,rows:[],dl:isDeload(d)},lg=0,nc=0;
   planEx(dt,d).forEach(function(e){
     var te=tgtOn(e,d),f=wSets((D(d).ex||{})[e.n]);
@@ -4753,6 +4878,10 @@ function sessionEval(d,ov){
 }
 function _sessionEval(d,dt){
   var t=dt?PROGRAM[dt]:null; if(!t||!t.ex.length)return null;
+  /* v108: muaf seans boş seans gibi davranır (hacim, süre, uyku, sayaçlar atlar);
+     ekran exm alanından "Muaf seans · sebep" etiketini basar, eksik saymaz. */
+  if(exmOf(d))return {empty:true,exm:exmOf(d),why:exmWhy(d),
+    verdict:'Muaf seans · '+exmWhy(d),vcolor:THC.c21,total:dayEx(d,dt).filter(function(x){return !x.off;}).length||t.ex.length};
   var r=D(d),vol=0,tam=0,giren=0,prevVol=0,hasPrev=false,wsum=0,off=0;
   dayEx(d,dt).forEach(function(e){
     /* v62: "geçen seans" artık aynı plan gününden okunuyor. Öncesinde
@@ -4791,6 +4920,7 @@ function dayQuality(d){
   if(d>today())return null;
   var dt=effDt(d);if(!dt)return 'none';
   var t=PROGRAM[dt];if(!t.ex.length)return 'rest';
+  if(exmOf(d))return 'exm';                /* v108: takvimde ayrı, sakin işaret */
   var e=sessionEval(d,dt);
   if(!e||e.empty)return 0;
   return e.q;
@@ -4825,8 +4955,11 @@ function dayScore(d){
   var r=D(d),T=TG(d),it=[];   /* v90: o günün hedefi */
   var dt=effDt(d),t=dt?PROGRAM[dt]:null,trav=(dt==='trav');
 
-  /* 1 · antrenman */
-  if(t&&t.ex.length&&!trav){
+  /* 1 · antrenman — v108: muaf seans puana girmez (ağırlık 0), eksik de sayılmaz */
+  if(t&&t.ex.length&&!trav&&exmOf(d)){
+    it.push({k:'trn',l:'Antrenman',max:0,p:0,st:3,drill:true,exm:true,
+      s:'Muaf seans · '+exmWhy(d)+' — puana girmiyor',w:dayTitleShort(d)});
+  }else if(t&&t.ex.length&&!trav){
     var e=sessionEval(d),q=(e&&!e.empty)?e.q:0;
     it.push({k:'trn',l:'Antrenman',max:SCW.trn,p:SCW.trn*q,st:q>=.85?2:(q>0?1:0),drill:true,
       s:(e&&!e.empty)
@@ -5317,6 +5450,7 @@ function workDurs(dt,skipDay){
   keys().forEach(function(d){
     if(skipDay&&d===skipDay)return;
     if(dt&&dtOf(d)!==dt)return;
+    if(exmOf(d))return;                     /* v108: muaf seans süresi ortalamaya girmez */
     var m=workMin(d);
     if(m!=null&&m>=5&&D(d).we)out.push({d:d,m:m});   /* yalnız bitirilmiş seanslar */
   });
@@ -5355,6 +5489,7 @@ function musPlanned(mon){
   for(var i=0;i<7;i++){
     var d=addD(mon,i),dt=effDt(d),t=dt?PROGRAM[dt]:null;
     if(!t||!t.ex.length)continue;
+    if(exmOf(d))continue;                      /* v108: muaf seans hedeften de düşer, açık göstermez */
     planEx(dt,d).forEach(function(e){          /* v97: o günün programı (PROGHIST), bugünkü değil */
       var m=EXMUS[e.n];if(!m)return;
       var need=tgtOn(e,d).s;
@@ -5374,6 +5509,7 @@ function musExpected(mon){
     if(d>td)continue;
     var dt=effDt(d),t=dt?PROGRAM[dt]:null;
     if(!t||!t.ex.length)continue;
+    if(exmOf(d))continue;                      /* v108 */
     if(d===td){var ev=sessionEval(d);if(!ev||ev.empty)continue;}
     planEx(dt,d).forEach(function(e){          /* v97: tarih kilidi */
       var m=EXMUS[e.n];if(!m)return;
@@ -5387,7 +5523,7 @@ function musWeek(mon){
   var o={};MUSORD.forEach(function(k){o[k]=0;});
   for(var i=0;i<7;i++){
     var d=addD(mon,i);if(d>today())continue;
-    var r=D(d),ex=r.ex||{};
+    var ex=exOf(d);
     Object.keys(ex).forEach(function(nm){
       var m=EXMUS[nm];if(!m)return;
       var done=ex[nm].filter(function(s){return s.kg!=null&&s.rep!=null;}).length;
@@ -5398,15 +5534,16 @@ function musWeek(mon){
   return o;
 }
 /* hafta içinde ne kadar ilerledik — kısmi haftada hedefi orantılamak için */
+function wpTxt(wp){return wp.done+'/'+wp.plan+(wp.exm?' · '+wp.exm+' muaf':'');}
 function weekProgress(mon){
-  var plan=0,done=0;
+  var plan=0,done=0,exm=0;
   for(var i=0;i<7;i++){
     var d=addD(mon,i),dt=effDt(d),t=dt?PROGRAM[dt]:null;
     if(!t||!t.ex.length)continue;
     plan++;
-    if(d<=today()){var e=sessionEval(d,dt);if(e&&!e.empty)done++;}
+    if(d<=today()){var e=sessionEval(d,dt);if(e&&e.exm)exm++;else if(e&&!e.empty)done++;}
   }
-  return {plan:plan,done:done};
+  return {plan:plan,done:done,exm:exm};
 }
 
 /* ============ REKOR (PR) ============ */
@@ -5418,7 +5555,7 @@ function prBase(name,d,dt){
   keys().forEach(function(dd){
     if(dd>=d)return;
     if(dt&&dtOf(dd)!==dt)return;
-    var x=sessE1((D(dd).ex||{})[name]);if(x&&x.v>prevBest)prevBest=x.v;
+    var x=sessE1(exOf(dd)[name]);if(x&&x.v>prevBest)prevBest=x.v;
   });
   return prevBest;
 }
@@ -5430,13 +5567,13 @@ function prBase(name,d,dt){
    setlerin ortalaması şişik çıkar). Plan dışı hareketin hedefi yoksa şart yok. */
 function prReady(name,d){
   var t=tgtFor(name,d);
-  return !t||wSets((D(d).ex||{})[name]).length>=t.s;
+  return !t||wSets(exOf(d)[name]).length>=t.s;
 }
 function prsOn(d){
-  var r=D(d),out=[],dt=dtOf(d);
-  Object.keys(r.ex||{}).forEach(function(nm){
+  var ex=exOf(d),out=[],dt=dtOf(d);
+  Object.keys(ex).forEach(function(nm){
     if(!prReady(nm,d))return;
-    var cur1=sessE1(r.ex[nm]);if(!cur1)return;
+    var cur1=sessE1(ex[nm]);if(!cur1)return;
     var prevBest=prBase(nm,d,dt);
     if(prevBest>0&&cur1.v>prevBest*1.005)
       out.push({n:nm,kg:cur1.kg,rep:cur1.rep,v:cur1.v,gain:(cur1.v-prevBest)/prevBest*100});
@@ -5446,7 +5583,7 @@ function prsOn(d){
 function isPR(name,d){
   /* rekor ölçüsü seans 1RM — tek iyi set değil (bkz. sessE1) */
   if(!prReady(name,d))return false;
-  var b=sessE1((D(d).ex||{})[name]);if(!b)return false;
+  var b=sessE1(exOf(d)[name]);if(!b)return false;
   var prevBest=prBase(name,d,dtOf(d));
   return prevBest>0&&b.v>prevBest*1.005;
 }
@@ -5584,7 +5721,7 @@ function kpi(){
   /* bu haftanın antrenmanı — PLANLANMIŞ günlere bakar (dtOf değil effDt).
      Eskiden sadece kaydı girilmiş günler sayılıyordu; o yüzden 2 antrenman
      yapınca "2/2 tamam" gibi yanlış görünüyordu. */
-  var m=monday(today()),tam=0,plan=0,gecti=0,kaldi=0;
+  var m=monday(today()),tam=0,plan=0,gecti=0,kaldi=0,muaf=0;
   for(var i=0;i<7;i++){
     var d=addD(m,i),dt2=effDt(d),t=dt2?PROGRAM[dt2]:null;
     if(!t||!t.ex.length)continue;
@@ -5592,9 +5729,10 @@ function kpi(){
     if(d>today()){kaldi++;continue;}
     gecti++;
     var e=sessionEval(d);
-    if(e&&!e.empty&&e.q>=.6)tam++;
+    if(e&&e.exm)muaf++;
+    else if(e&&!e.empty&&e.q>=.6)tam++;
   }
-  var kacti=Math.max(0,gecti-tam);
+  var kacti=Math.max(0,gecti-tam-muaf);
 
   var wk=weekIdx(today()),pdn=progDay(today());
   var cards=[
@@ -5607,7 +5745,7 @@ function kpi(){
       s:db==null?'ilk ölçüm bekleniyor':(db>0?'+':'')+fx(db)+' cm · ilk ölçüme göre',
       top:db==null?''+THC.c34+'':(db<0?C.green:C.orange),vc:db==null?''+THC.c6+'':(db<0?C.green:''+THC.c6+'')},
     {l:'Bu hafta antrenman',v:tam+'<span style="font-size:16px;color:'+THC.c21+'"> / '+(plan||0)+'</span>',
-      s:(plan?(kacti?kacti+' gün kaçtı · ':'')+(kaldi?kaldi+' gün kaldı':(kacti?'planlı gün kalmadı':'hepsi tamam')):'bu haftaya antrenman planlanmamış'),
+      s:(plan?(muaf?muaf+' muaf · ':'')+(kacti?kacti+' gün kaçtı · ':'')+(kaldi?kaldi+' gün kaldı':(kacti?'planlı gün kalmadı':'hepsi tamam')):'bu haftaya antrenman planlanmamış'),
       top:!plan?''+THC.c34+'':(kacti?C.orange:(tam>=gecti?C.green:C.amber)),
       vc:!plan?''+THC.c6+'':(kacti?''+THC.c6+'':C.green)},
     {l:'Program günü',v:(pdn>0?pdn:0)+'<span style="font-size:16px;color:'+THC.c21+'"> / '+(S.weeks*7)+'</span>',
@@ -5861,7 +5999,8 @@ function trendChart(){
       lbl=t.code;tip+=' · '+t.label;
       if(fut){cls+=' fut';tip+=' · gelecek';}
       else{var e=sessionEval(d);
-        if(!e||e.empty){cls+=' miss';tip+=' · yapılmadı';}
+        if(e&&e.exm){cls+=' exm';tip+=' · muaf seans · '+e.why;}
+        else if(!e||e.empty){cls+=' miss';tip+=' · yapılmadı';}
         else if(e.q>=.85){cls+=' full';tip+=' · %'+Math.round(e.q*100)+' tamam';}
         else if(e.q>=.6){cls+=' good';tip+=' · %'+Math.round(e.q*100)+' tamam';}
         else{cls+=' part';tip+=' · %'+Math.round(e.q*100)+' tamam';}}
@@ -5890,7 +6029,7 @@ function adherence(){
   function avg(k){var a=ks.map(function(d){return D(d)[k];}).filter(function(v){return v!=null;});
     return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
   var gymPlan=0,gymDone=0;
-  ks.forEach(function(d){var t=PROGRAM[dtOf(d)];if(t&&t.ex.length){gymPlan++;var e=sessionEval(d);if(e&&!e.empty&&e.tam/e.total>=.6)gymDone++;}});
+  ks.forEach(function(d){var t=PROGRAM[dtOf(d)];if(t&&t.ex.length){var e=sessionEval(d);if(e&&e.exm)return;gymPlan++;if(e&&!e.empty&&e.tam/e.total>=.6)gymDone++;}});
   var rows=[
     {k:'st',l:'Adım',v:avg('st'),t:T.steps,c:C.orange,u:''},
     {k:'p',l:'Protein',v:avg('p'),t:T.protein,c:C.green,u:'g'},
@@ -6035,6 +6174,7 @@ function dayCard(){
       '<span class="serif" style="font-size:14px;color:'+t.color+'">'+esc(dayTitle(cur))+
         '<span style="font-weight:400;color:'+THC.c21+';font-size:12.5px;margin-left:8px">'+esc(t.label)+'</span></span>'+
       '<span data-sess style="font-size:12.5px;font-weight:700;color:'+THC.c21+'">'+sessionLine(cur,dt)+'</span></div>';
+    if(exmOf(cur))h+='<div style="padding:12px 18px 0">'+exmBanner(cur)+'</div>';
     h+='<div data-exlist>'+dayEx(cur,dt).map(function(e){return exRow(e,r);}).join('')+'</div>';
   } else {
     h+='<div style="padding:22px 18px;text-align:center;color:'+THC.c23+';font-size:13.5px;border-top:1px solid '+THC.c44+'">'+
@@ -6079,8 +6219,8 @@ function macroBar(r){
 }
 function exRow(e,r){
   var sets=(r.ex||{})[e.n]||[];
-  var te=tgtOn(e,cur),count=Math.max(te.s,sets.length);
-  var prev=prevSess(e.n,cur),ev=evalEx(sets,te,prev);
+  var te=tgtOn(e,cur),count=Math.max(te.s,sets.length),exm=!!exmOf(cur);
+  var prev=exm?null:prevSess(e.n,cur),ev=evalEx(sets,te,prev);
   var boxes='';
   for(var i=0;i<count;i++){
     var s=sets[i]||{kg:null,rep:null};
@@ -6110,7 +6250,8 @@ function exRow(e,r){
       '<div style="flex:1;min-width:0">'+
         '<div class="exhd"><span class="exname">'+esc(e.n)+'</span>'+
           '<span class="extgt">'+e.s+' × '+e.r[0]+'-'+e.r[1]+(e.off?' · PLAN DIŞI':'')+'</span>'+
-          '<span class="badge" data-badge style="color:'+ev.color+';background:'+ev.bg+'">'+ev.label+'</span></div>'+
+          (exm?'<span class="badge" data-badge style="color:'+THC.c21+';background:'+THC.c50+'">muaf</span>'
+              :'<span class="badge" data-badge style="color:'+ev.color+';background:'+ev.bg+'">'+ev.label+'</span>')+'</div>'+
         exNote(e.n)+'<div class="exdesc">'+esc(descOf(e.n))+'</div>'+
         (function(){var kk=exKind(e.n),kc=(kk==='p'||kk==='f')?C.violet:(kk==='c'?C.teal:C.green);
           return '<div class="rirsch" style="background:'+hexa(kc,.13)+';color:'+kc+'" title="'+esc(rirWhy(e.n))+'">'+
@@ -6128,19 +6269,20 @@ function exRow(e,r){
                '</b> tekrarın da altı. Yük fazla, bir kademe geri in.'
               :'Tekrarların düşecek, normal. <b>'+ju.floor+'</b> tekrarın altına inmediğin sürece sorun yok — '+
                'birkaç hafta içinde '+ju.lo+'-'+ju.hi+' aralığına tırmanacaksın.'))+'</div>';})()+
-        (function(){var pg=progression(e.n,dtOf(cur)||planOf(cur),cur);if(!pg)return '';
+        (function(){if(exm)return '';var pg=progression(e.n,dtOf(cur)||planOf(cur),cur);if(!pg)return '';
           var col=pg.type==='up'?C.green:(pg.type==='ok'?C.teal:C.amber);
           var tx=pg.type==='up'?'↑ ağırlığı '+pg.next+' kg yap':(pg.type==='ok'?(pg.short||'✓ ilerliyorsun'):(pg.short||'≡ '+pg.kg+' kg · takıldı'));
           return '<div style="margin-top:6px;display:inline-block;font-size:11.5px;font-weight:700;border-radius:7px;padding:4px 9px;background:'+hexa(col,.13)+';color:'+col+'">'+tx+'</div>';})()+
         '<div class="sets">'+boxes+'</div>'+
         '<div class="exft"><span data-vol>hacim <b>'+ti(ev.vol)+'</b> kg</span>'+
-          (prev?'<span>önceki '+fdate(prev.date)+': <b>'+esc(prev.txt)+'</b></span>':'<span>ilk kez yapılıyor</span>')+
+          (exm?'<span>muaf seans · kıyas yok</span>':(prev?'<span>önceki '+fdate(prev.date)+': <b>'+esc(prev.txt)+'</b></span>':'<span>ilk kez yapılıyor</span>'))+
           '<span data-trend>'+tr+'</span></div>'+
       '</div></div></div>';
 }
 function sessionLine(d,ov){
   var e=sessionEval(d,ov);
   if(!e)return '';
+  if(e.exm)return '<span style="color:'+THC.c21+'">Muaf seans · '+esc(e.why)+' · istatistik dışı</span>';
   if(e.empty)return '0 / '+e.total+' hareket girildi';
   var p=e.perf||{};
   /* v70 — eskiden "geçen seansa göre %" yarım seansın hacmini geçen seansın TAM
@@ -6199,8 +6341,9 @@ function weekTable(){
       var dt=effDt(d),t=dt?PROGRAM[dt]:null,cls='c'+(d===today()?' today':'');
       if(!dt)return '<div class="'+cls+'" style="color:'+THC.c36+'">·</div>';
       if(!t.ex.length)return '<div class="'+cls+'" style="color:'+THC.c33+';font-size:11px">'+t.short.toLowerCase()+'</div>';
-      plan++;
       var e=sessionEval(d);
+      if(e&&e.exm)return '<div class="'+cls+'" style="color:'+THC.c21+';font-size:11px" title="'+esc('muaf seans · '+e.why)+'">muaf</div>';
+      plan++;
       if(!e||e.empty)return '<div class="'+cls+'" style="color:'+THC.c36+'">·</div>';
       if(e.tam/e.total>=.6)tam++;
       return '<div class="'+cls+'" style="color:'+(e.qcolor||e.vcolor)+';font-weight:700">'+e.tam+'/'+e.total+'</div>';
@@ -6278,8 +6421,8 @@ function calendar(){
       else if(future){txcol=code?''+THC.c22+'':''+THC.c26+'';}
       else if(typeof q==='number'){bgc=qColor(q);txcol=(q>=0.9?''+THC.c53+'':(q>=0.7?''+THC.c3+'':''+THC.c9+''));}
       var isdl=isDeload(d),istr=(dt==='trav');
-      var cls='cell'+(future?' future':'')+(rest?' rest':'')+(d===tod?' today':'')+(d===cur?' sel':'')+(paintMode?' paint':'')+(preW?' pre':'')+(isdl&&!istr?' dlc':'')+(istr?' lwc':'');
-      var tip=fdate(d)+(preW?' · program öncesi':'')+(istr?' · SEYAHAT':(isdl?' · DELOAD':''))+(t?' · '+t.label:' · planlanmadı')+(typeof q==='number'?' · %'+Math.round(q*100)+' tamam':'');
+      var cls='cell'+(future?' future':'')+(rest?' rest':'')+(d===tod?' today':'')+(d===cur?' sel':'')+(paintMode?' paint':'')+(preW?' pre':'')+(isdl&&!istr?' dlc':'')+(istr?' lwc':'')+(q==='exm'?' exm':'');
+      var tip=fdate(d)+(preW?' · program öncesi':'')+(istr?' · SEYAHAT':(isdl?' · DELOAD':''))+(t?' · '+t.label:' · planlanmadı')+(typeof q==='number'?' · %'+Math.round(q*100)+' tamam':'')+(q==='exm'?' · MUAF SEANS · '+exmWhy(d):'');
       g+='<div class="'+cls+'" data-a="cell" data-d="'+d+'" title="'+esc(tip)+'"'+
          ' style="'+(bgc?'background:'+bgc+';':'')+'color:'+txcol+'">'+code+'</div>';
     }
@@ -6583,7 +6726,7 @@ function rirDev(name,v,i,tot){
    Ağırlık artınca tekrar düşer, bu beklenen şey. Alarm çizgisi hedefin
    2 tekrar altı: 12-15 hedefinde 10-11 normal, 9 ve altı yük fazla demek. */
 function justUp(name,d,e){
-  var f=((D(d).ex||{})[name]||[]).filter(function(s){return s.kg!=null;});
+  var f=(exOf(d)[name]||[]).filter(function(s){return s.kg!=null;});
   if(!f.length)return null;
   var mx=Math.max.apply(null,f.map(function(s){return s.kg;}));
   var pv=prevSess(name,d);if(!pv||!pv.sets.length)return null;
@@ -6642,7 +6785,7 @@ function avgRir(sets){
 function exSessions(name,dt){
   return keys().filter(function(d){
     if(dt&&dtOf(d)!==dt)return false;
-    var st=(D(d).ex||{})[name];
+    var st=exOf(d)[name];
     return st&&st.some(function(s){return s.kg!=null&&s.rep!=null;});
   }).sort();
 }
@@ -6669,7 +6812,7 @@ function _progression(name,dt,before){
     if(isDeload(d))return false;
     if(!before&&d===td){
       var tg0=tgtFor(name,d);
-      if(tg0&&wSets((D(d).ex||{})[name]).length<tg0.s)return false;
+      if(tg0&&wSets(exOf(d)[name]).length<tg0.s)return false;
     }
     return true;
   });
@@ -6687,7 +6830,7 @@ function _progression(name,dt,before){
     if(ce&&(ce.r[0]!==e.r[0]||ce.r[1]!==e.r[1]||ce.s<e.s))e={n:e.n,s:Math.min(e.s,ce.s),r:ce.r,dl:e.dl,off:e.off};}
   /* v97: set sayısı azaldıysa (Kablo yan kaldırış 4 → 3) karar yeni sayıyla verilir — son seans 4 setle
      yapılmış olsa da "3 setin hepsi üst sınırda mı" diye bakılır. Artarsa son seansın sayısı kalır. */
-  var sets=wSets((D(last).ex||{})[name]);
+  var sets=wSets(exOf(last)[name]);
   if(!sets.length)return null;
   var mx=Math.max.apply(null,sets.map(function(s){return s.kg;}));
   var atMax=sets.filter(function(s){return s.kg===mx;});
@@ -6697,7 +6840,7 @@ function _progression(name,dt,before){
   /* aynı ağırlıkta üst üste kaç seans (deload seansları sayılmaz) */
   var streak=0,firstAt=last;
   for(var i=ss.length-1;i>=0;i--){
-    var st2=wSets((D(ss[i]).ex||{})[name]);
+    var st2=wSets(exOf(ss[i])[name]);
     if(!st2.length)break;
     if(Math.max.apply(null,st2.map(function(s){return s.kg;}))!==mx)break;
     streak++;firstAt=ss[i];
@@ -6786,7 +6929,7 @@ function _progression(name,dt,before){
 function stallRun(name,ss,streak,mx){
   var out=[];
   for(var i=Math.max(0,ss.length-streak);i<ss.length;i++){
-    var f=wSets((D(ss[i]).ex||{})[name]);
+    var f=wSets(exOf(ss[i])[name]);
     var at=f.filter(function(s){return s.kg===mx;});
     var e1=sessE1(f),rs=at.reduce(function(a,s){return a+s.rep;},0);
     out.push({d:ss[i],sets:at.length,reps:rs,avg:at.length?rs/at.length:0,
@@ -6798,8 +6941,8 @@ function stallRun(name,ss,streak,mx){
 /* son iki seansın ortalama RIR farkı */
 function rirTrend(name,ss){
   if(ss.length<2)return null;
-  var a=avgRir((D(ss[ss.length-1]).ex||{})[name]);
-  var b=avgRir((D(ss[ss.length-2]).ex||{})[name]);
+  var a=avgRir(exOf(ss[ss.length-1])[name]);
+  var b=avgRir(exOf(ss[ss.length-2])[name]);
   if(a==null||b==null)return null;
   return a-b;
 }
@@ -7265,7 +7408,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v107 · 18 Kas 2026';
+var APPVER='v108 · 6 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -7537,6 +7680,8 @@ function gymWorkout(){
   if(isTrav(cur))pick+='<div class="lwbanner">'+
     '<b>Seyahat günü.</b> Bugün antrenman beklenmiyor — takvim, set sayacı ve gün puanı '+
     'bu günü eksik saymaz. Yapabilirsen protein ve adımı tuttur, o kadar yeter.</div>';
+  var exm=exmOf(cur);
+  if(exm)pick+=exmBanner(cur);
   if(isDeload(cur)&&!isTrav(cur))pick+='<div class="dlbanner" style="margin:0">'+
     '<b>Deload haftası.</b> Set sayıları otomatik yarıya indirildi. '+
     'Ağırlıkları <u>aynı tut</u>, her seti RIR 3-4’te bırak — bu hafta yorulmak değil toparlanmak için.</div>';
@@ -7553,10 +7698,11 @@ function gymWorkout(){
   var _dt=dtOf(cur)||dt;
   var prev=prevSession(e.n,cur,_dt),prevX=false;
   if(!prev){prev=prevSession(e.n,cur);prevX=!!prev;}
+  if(exm){prev=null;prevX=false;}           /* v108: muaf seansın ekranında kıyas yok */
   /* v67: karar rozeti başka günün verisiyle üretilmez — o günün hattı yoksa çıkmaz.
      v70: rozet yalnız bugünden ÖNCEKİ seanslara bakar; bugünün yarım girilmiş setleri
      artık "takıldın" uyarısı üretmez. */
-  var ev=evalEx(sets,te,prev),pg=prevX?null:progression(e.n,_dt,cur);
+  var ev=evalEx(sets,te,prev),pg=(prevX||exm)?null:progression(e.n,_dt,cur);
 
   var rows='',anyFilled=false;
   for(var i=0;i<cnt;i++){
@@ -7622,15 +7768,16 @@ function gymWorkout(){
         var pt=pg.type==='up'?'↑ Bugün '+pg.next+' kg dene':(pg.type==='ok'?(pg.short||'✓ ilerliyorsun')
           :(pg.why==='dl'?'Deload — '+pg.kg+' kg’da kal':(pg.why==='floor'?'↓ Bir kademe geri in':(pg.short||'≡ '+pg.kg+' kg · takıldı'))));
         return '<div class="gprog" style="background:'+hexa(pc,.13)+';color:'+pc+'">'+pt+'</div>';})():'')+
-    prevSummary(prev,e,prevX,pg,te,_dt)+
+    (exm?'':prevSummary(prev,e,prevX,pg,te,_dt))+
     '<div class="gsets">'+rows+'</div>'+
     '<div class="gfoot"><span>hacim <b>'+ti(ev.vol)+'</b> kg</span>'+
-      '<span style="color:'+ev.color+'">'+ev.label+'</span></div>'+
+      (exm?'<span style="color:'+THC.c21+'">muaf · istatistik dışı</span>':'<span style="color:'+ev.color+'">'+ev.label+'</span>')+'</div>'+
   '</div>'+
   '<div class="gnavpad"></div>'+
   (exIdx>=t.ex.length-1
     ?'<div class="gfinish"><button class="gfbtn" data-a="finish">Antrenmanı bitir</button>'+
       '<div class="gfsub">'+(function(){var e3=sessionEval(cur,dt);
+        if(e3&&e3.exm)return 'muaf seans · istatistik dışı';
         return e3&&!e3.empty?e3.tam+' / '+e3.total+' hareket tamam · '+ti(e3.vol)+' kg':'henüz kayıt yok';})()+'</div></div>'
     :'')+
   '<div class="gsess">'+sessionLine(cur,dt)+'</div>';
@@ -7750,7 +7897,7 @@ function gymDay(){
    dt verilirse yalnızca o plan gününün seansları döner. */
 function exSessionsData(name,dt){
   return exSessions(name,dt).map(function(d){
-    var f=((D(d).ex||{})[name]||[]).filter(function(x){return x.kg!=null&&x.rep!=null;});
+    var f=(exOf(d)[name]||[]).filter(function(x){return x.kg!=null&&x.rep!=null;});
     var vol=0,top=0,topRep=0,reps=0;
     f.forEach(function(x){vol+=x.kg*x.rep;reps+=x.rep;
       if(x.kg>top){top=x.kg;topRep=x.rep;}else if(x.kg===top&&x.rep>topRep)topRep=x.rep;});
@@ -7769,7 +7916,7 @@ function volByWeek(){
     m[w]=m[w]||{wk:w,total:0,reps:0,by:{}};
     m[w].total+=e.vol;m[w].by[dt]=(m[w].by[dt]||0)+e.vol;
     dayEx(d,dt).forEach(function(x){
-      ((D(d).ex||{})[x.n]||[]).forEach(function(st){if(st.rep!=null)m[w].reps+=st.rep;});
+      (exOf(d)[x.n]||[]).forEach(function(st){if(st.rep!=null)m[w].reps+=st.rep;});
     });
   });
   return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.wk-b.wk;});
@@ -7885,7 +8032,7 @@ function weekLoad(){
     var w=weekIdx(d),o=slot(w);
     o.sess++;o.total+=e.vol;o.by[dt]=(o.by[dt]||0)+e.vol;
     dayEx(d,dt).forEach(function(x){
-      ((D(d).ex||{})[x.n]||[]).forEach(function(st){
+      (exOf(d)[x.n]||[]).forEach(function(st){
         if(st.kg!=null&&st.rep!=null){o.sets++;o.reps+=st.rep;o.bys[dt]=(o.bys[dt]||0)+1;}});
     });
   });
@@ -7918,8 +8065,9 @@ function typeAdherence(){
   Object.keys(all).sort().forEach(function(d){
     if(d>en||d<st)return;
     var dt=effDt(d);if(ORDER.indexOf(dt)<0)return;
-    var o=m[dt];o.plan++;
-    var e=sessionEval(d,dt);
+    var o=m[dt],e=sessionEval(d,dt);
+    if(e&&e.exm){o.exm=(o.exm||0)+1;return;}   /* v108: muaf seans ne yapılmış ne atlanmış sayılır */
+    o.plan++;
     if(e&&!e.empty){o.done++;o.q.push(e.q);o.last=d;o.vol+=e.vol;}
   });
   return ORDER.map(function(k){
@@ -8010,7 +8158,7 @@ function typeAdhList(rows){
         '<i>'+qt+(o.last?' · son '+fdate(o.last):' · hiç yapılmadı')+'</i>'+
         '<span class="tabar"><i style="width:'+((o.pct||0)*100).toFixed(0)+'%;background:'+col+'"></i></span></span>'+
       '<span class="sval" style="color:'+col+'"><b>'+o.done+'/'+o.plan+'</b>'+
-        (o.skip>0?'<i>'+o.skip+' kaçtı</i>':'<i>tam</i>')+'</span>'+
+        '<i>'+(o.skip>0?o.skip+' kaçtı':'tam')+(o.exm?' · '+o.exm+' muaf':'')+'</i></span>'+
       '<span class="schev">›</span></button>';
   }).join('')+'</div>';
 }
@@ -8413,7 +8561,7 @@ function musCard(mw,mt,wp,mex){
     return mt[k]>0&&MUS[k].pri&&mex[k]>0&&mw[k]<mex[k]*0.85;});
   return '<div class="scard static dom dom-trn"><div class="shead"><div>'+
     '<div class="stitle">Haftalık Set Sayısı</div>'+
-    '<div class="ssub">'+wp.done+'/'+wp.plan+' antrenman · çizgi = o kastan şu ana kadar beklenen</div></div></div>'+
+    '<div class="ssub">'+wpTxt(wp)+' antrenman · çizgi = o kastan şu ana kadar beklenen</div></div></div>'+
     '<div class="muslist">'+rows+'</div>'+
     (late.length
       ?'<div class="tdmsg" style="background:'+hexa(C.orange,.12)+';color:'+C.orange+';margin-top:9px">'+
@@ -8433,7 +8581,7 @@ function adherenceM(){
     T[k]=ks.reduce(function(a,d){return a+(TG(d)[k]||0);},0)/ks.length;});
   var gymPlan=0,gymDone=0;
   ks.forEach(function(d){var t=PROGRAM[dtOf(d)];
-    if(t&&t.ex.length){gymPlan++;var e=sessionEval(d);if(e&&!e.empty&&e.tam/e.total>=.6)gymDone++;}});
+    if(t&&t.ex.length){var e=sessionEval(d);if(e&&e.exm)return;gymPlan++;if(e&&!e.empty&&e.tam/e.total>=.6)gymDone++;}});
   /* uyku ortalaması gece+gündüz toplamı üzerinden — iki alan da olabilir,
      yalnız biri de. avg() tek alan okuduğu için ayrı hesaplanıyor. */
   var slA=ks.map(function(d){return slTot(D(d));}).filter(function(v){return v!=null;});
@@ -8810,9 +8958,9 @@ document.addEventListener('pointermove',function(ev){
 });
 function gymSum(){
   var lw=lastW(),rem=lw!=null?lw-S.goal.weight:null;
-  var m=monday(today()),tam=0,plan=0;
+  var m=monday(today()),tam=0,plan=0,muaf=0;
   for(var i=0;i<7;i++){var d=addD(m,i),dt=effDt(d),t=dt?PROGRAM[dt]:null;
-    if(t&&t.ex.length){plan++;var e=sessionEval(d);if(e&&!e.empty&&e.q>=.6)tam++;}}
+    if(t&&t.ex.length){plan++;var e=sessionEval(d);if(e&&e.exm)muaf++;else if(e&&!e.empty&&e.q>=.6)tam++;}}
   var ds=chartDays();
   var wp=ds.filter(function(x){return D(x).w!=null;}).map(function(x){return{d:x,v:D(x).w};});
   var bp=ds.filter(function(x){return D(x).b!=null;}).map(function(x){return{d:x,v:D(x).b};});
@@ -8976,6 +9124,7 @@ function avg7Val(d,k,m){
     var dt=dtOf(d),t=dt?PROGRAM[dt]:null;
     if(!t||!t.ex.length)return null;
     var e=sessionEval(d,dt);
+    if(e&&e.exm)return null;            /* v108: muaf seans ortalamaya girmez */
     return (e&&!e.empty)?e.q:0;
   }
   return mGet(r,k);
@@ -9286,7 +9435,7 @@ function detailLayer(){
               '<span class="sctr"><i style="width:'+(pc*100).toFixed(0)+'%;background:'+ic2+'"></i></span></span>'+
             (x.drill?'<span class="schev">›</span>':'')+
             '</'+(x.drill?'button':'div')+'>';}).join('')+'</div>'+
-        '<div class="scnote">'+scoreWeights()+'</div>'+
+        '<div class="scnote">'+scoreWeights()+'</div>'+exmCtl(sd)+
         '<button class="mbtn" data-a="goday" data-d="'+sd+'">Bu güne git ve düzelt</button>';
     }
   }
@@ -9296,25 +9445,30 @@ function detailLayer(){
     if(!t4||!t4.ex.length)body='<div class="sempty">Bu güne antrenman planlanmamış</div>';
     else{
       var q4=(ev4&&!ev4.empty)?ev4.q:0,c4=q4>=.85?CH.green:(q4>=.6?''+THC.c11+'':(q4>0?CH.amber:CH.orange));
-      body='<div class="sctop" style="background:'+hexa(c4,.1)+'">'+
+      var x4=!!(ev4&&ev4.exm);
+      body=(x4
+       ?'<div class="sctop" style="background:'+hexa(THC.c21,.08)+'">'+ring(92,9,[],'—','muaf')+
+         '<div class="sctopt"><b style="color:'+THC.c17+'">Muaf seans · '+esc(ev4.why)+'</b>'+
+         '<i>setler kayıtlı · kıyas ve puan yok</i><u>puana katkı: yok</u></div></div>'
+       :'<div class="sctop" style="background:'+hexa(c4,.1)+'">'+
         ring(92,9,[[q4,c4]],'%'+Math.round(q4*100),'tamam')+
         '<div class="sctopt"><b style="color:'+((ev4&&!ev4.empty)?ev4.vcolor:c4)+'">'+((ev4&&!ev4.empty)?ev4.verdict:'Seans girilmedi')+'</b>'+
           '<i>'+((ev4&&!ev4.empty)?(ev4.perf&&ev4.perf.n?'↑'+ev4.perf.up+' ='+ev4.perf.eq+' ↓'+ev4.perf.dn+' · ':'')+
             ev4.tam+' / '+ev4.total+' hareket tam':'hiç set yok')+'</i>'+
-          '<u>puana katkı: '+Math.round(SCW.trn*q4)+' / '+SCW.trn+'</u></div></div>'+
+          '<u>puana katkı: '+Math.round(SCW.trn*q4)+' / '+SCW.trn+'</u></div></div>')+
         '<div class="exlist" style="margin-top:12px">'+dayEx(td3,dt4).map(function(x){
           var sets=(D(td3).ex||{})[x.n]||[];
           var ct=x.off?{t:'plan dışı',col:''+THC.c21+''}:cmpTxt(exCmp(x.n,td3,dt4,tgtOn(x,td3).s),true);
           var fl=sets.filter(function(z){return z.kg!=null&&z.rep!=null;});
           var te=tgtOn(x,td3);
-          var miss=Math.max(0,te.s-fl.length);
+          var miss=x4?0:Math.max(0,te.s-fl.length);
           return '<div class="srow" style="pointer-events:none">'+
             '<span class="exthumb">'+figSVG(x.n)+'</span>'+
             '<span class="sname"><b>'+esc(x.n)+'</b><i>'+
               (fl.length?fl.map(function(z){return z.kg+'×'+z.rep;}).join(' · '):'girilmedi')+
               (miss?' <b style="color:'+C.orange+'">· '+miss+' set eksik</b>':'')+'</i></span>'+
             '<span class="sgain" style="color:'+ct.col+';min-width:auto;font-size:11px">'+ct.t+'</span></div>';
-        }).join('')+'</div>'+
+        }).join('')+'</div>'+exmCtl(td3)+
         '<button class="mbtn" data-a="dopen" data-kind="score" data-key="'+td3+'" style="margin-top:14px">‹ Gün puanına dön</button>'+
         '<button class="mbtn dark" data-a="goday" data-d="'+td3+'">Bu güne git</button>';
     }
@@ -9327,7 +9481,8 @@ function detailLayer(){
   else if(dOpen.kind==='done'){
     var dt2=planOf(cur),t2=PROGRAM[dt2],ev3=sessionEval(cur,dt2);
     title='Antrenman bitti';sub=dayTitle(cur)+' · '+fdate(cur);
-    if(!ev3||ev3.empty)body='<div class="sempty">Bu güne hiç set girilmemiş</div>';
+    if(ev3&&ev3.exm)body='<div class="sempty">Muaf seans · '+esc(ev3.why)+' — puanlanmıyor, kıyaslanmıyor.</div>'+exmCtl(cur);
+    else if(!ev3||ev3.empty)body='<div class="sempty">Bu güne hiç set girilmemiş</div>';
     else{
       var pf3=ev3.perf||{};
       body='<div class="dsum" style="background:'+hexa(ev3.vcolor,.12)+'">'+
@@ -9463,7 +9618,7 @@ function calendarM(){
       else if(future)tx=code?''+THC.c22+'':''+THC.c26+'';
       else if(typeof q==='number'){bgc=qColor(q);tx=(q>=0.9?''+THC.c53+'':(q>=0.7?''+THC.c3+'':''+THC.c9+''));}
       cells+='<div class="mc'+(future?' future':'')+(rest?' rest':'')+(d===tod?' today':'')+
-        (d===cur?' sel':'')+(preW?' pre':'')+(dt==='trav'?' lwc':'')+'" data-a="cell" data-d="'+d+'" style="'+(bgc?'background:'+bgc+';':'')+'color:'+tx+'">'+
+        (d===cur?' sel':'')+(preW?' pre':'')+(dt==='trav'?' lwc':'')+(q==='exm'?' exm':'')+'" data-a="cell" data-d="'+d+'" style="'+(bgc?'background:'+bgc+';':'')+'color:'+tx+'">'+
         code+'</div>';
     }
     g+='<div class="mcalrow'+(wkNow===wn?' now':'')+(preW?' pre':'')+(wdl?' dl':'')+'"><span class="mwk">'+wkLabel(wn)+(wdl?'<i>D</i>':'')+'</span>'+cells+'</div>';
@@ -9822,6 +9977,7 @@ function calCellPlan(d,tod){
     ink=(q>=0.9?''+THC.c53+'':(q>=0.7?''+THC.c3+'':''+THC.c9+''));
   } else {cls+=' fut';ink=code?(t.color||''+THC.c22+''):''+THC.c28+'';}
   if(dt==='trav')cls+=' lwc';
+  if(q==='exm'){cls=cls.replace(' fut','')+' exm';ink=THC.c21;}
   return {cls:cls,st:st,
     inner:'<span class="dn"'+(q>=0.9?' style="color:rgba(251,248,242,.72)"':'')+'>'+pd(d).getDate()+'</span>'+
       '<span class="cd"'+(ink?' style="color:'+ink+'"':'')+'>'+
@@ -10380,9 +10536,9 @@ function wsumHTML(mon,fin){
   o+='<div class="wshero">'+ringSVG((w.total||0)/100,sColor(w.total),96,w.total==null?'—':String(w.total),'/ 100')+
     '<div><div class="wsk">HAFTA '+wkLabel(w.wk)+(w.done?'':' · SÜRÜYOR')+'</div>'+
       '<div class="wsh">'+(w.total==null?'Veri az':(w.done?wWord(w.total):'Hafta sürüyor'))+'</div>'+
-      '<div class="wss">'+fdate(w.mon)+' – '+fdate(addD(w.mon,6))+' · '+w.str.sess.done+'/'+w.str.sess.plan+' antrenman</div></div></div>';
+      '<div class="wss">'+fdate(w.mon)+' – '+fdate(addD(w.mon,6))+' · '+wpTxt(w.str.sess)+' antrenman</div></div></div>';
   o+='<div class="wsgrid">'+
-    tile('Antrenman',c.trn,w.str.sess.done+'/'+w.str.sess.plan+' seans')+
+    tile('Antrenman',c.trn,wpTxt(w.str.sess)+' seans')+
     tile('Beslenme',c.bes,w.nut.kcal!=null?ti(w.nut.kcal)+' kcal ort.':'girilmedi')+
     tile('Kilo',c.kilo,w.w.d!=null?sg(w.w.d,2)+' kg':'karşılaştırma yok')+
     tile('Adım',c.step,w.step.avg!=null?ti(w.step.avg)+' ort.':'girilmedi')+
@@ -10675,6 +10831,7 @@ function motHabits(){
     }
     var dt=effDt(d);if(ORDER.indexOf(dt)<0)continue;
     var e=sessionEval(d,dt),did=!!(e&&!e.empty);
+    if(e&&e.exm){o.exm=(o.exm||0)+1;continue;}   /* v108: muaf seans plana da yapılana da girmez */
     if(d===td&&!did)continue;          /* bugün henüz bitmedi */
     o.plan++;if(!did)continue;
     o.done++;o.vol+=e.vol;
@@ -10692,7 +10849,7 @@ function motHabitCard(){
   var full=h.plan&&h.done===h.plan;
   return '<div class="scard static dom dom-rec">'+head+
     '<div class="mtiles">'+
-      tile(h.done+'/'+h.plan,'antrenman yapıldı',full?'planlanan her seans':'planlanan seanslardan',full?C.green:null)+
+      tile(h.done+'/'+h.plan,'antrenman yapıldı',(full?'planlanan her seans':'planlanan seanslardan')+(h.exm?' · '+h.exm+' muaf hariç':''),full?C.green:null)+
       tile(h.strong+'/'+h.cmp,'güçlü seans','kıyaslanabilen seanslardan',h.cmp&&h.strong/h.cmp>=.6?C.green:null)+
       tile(h.kr+'/'+h.days,'gün kreatin alındı',Math.round(h.kr/h.days*100)+'% gün',h.kr/h.days>=.9?C.teal:null)+
       tile(h.kc+'/'+h.days,'gün kalori girildi',Math.round(h.kc/h.days*100)+'% kayıt')+
@@ -10959,10 +11116,10 @@ function report(){
       o+='Uyku ort: '+fx(slAv,1)+' sa toplam'+(nAv!=null?' ('+fx(nAv,1)+' sa gece)':'')+
         (napD?' | gündüz uykusu '+napD+' gün':'')+'\n';
     }
-    var gp=0,gd=0;ds.forEach(function(d){var t=PROGRAM[dtOf(d)];if(t&&t.ex.length){gp++;var e=sessionEval(d);if(e&&!e.empty&&e.tam/e.total>=.6)gd++;}});
+    var gp=0,gd=0,gm=0;ds.forEach(function(d){var t=PROGRAM[dtOf(d)];if(t&&t.ex.length){gp++;var e=sessionEval(d);if(e&&e.exm)gm++;else if(e&&!e.empty&&e.tam/e.total>=.6)gd++;}});
     var rl=weekRestLabel(monday(ds[0]));
     var krh=ds.filter(function(d){return tookSup(d,'kreatin');}).length;
-    o+='Antrenman: '+gd+'/'+gp+' | Kreatin: '+krh+'/'+ds.length+' gün | Dinlenme: '+(rl||'yok');
+    o+='Antrenman: '+gd+'/'+gp+(gm?' · '+gm+' muaf':'')+' | Kreatin: '+krh+'/'+ds.length+' gün | Dinlenme: '+(rl||'yok');
     if(isDeload(ds[0]))o+=' | DELOAD HAFTASI';
     o+='\n';
     /* v69 — hedef artık musTargets() değil.
@@ -11001,15 +11158,17 @@ function report(){
       var t=PROGRAM[dtOf(d)];
       if(t&&t.ex.length){
         var e=sessionEval(d);
-        var wmR=workMin(d);
-        o+='  '+t.short+(e&&!e.empty?' — '+e.verdict+' ('+
+        var wmR=workMin(d),exR=!!(e&&e.exm);
+        if(exR)o+='  '+t.short+' — MUAF · istatistik dışı · '+e.why+
+          (wmR!=null?' (süre '+wmR+' dk'+(D(d).we?'':' [bitir’e basılmamış]')+')':'')+'\n';
+        else o+='  '+t.short+(e&&!e.empty?' — '+e.verdict+' ('+
           (e.perf&&e.perf.n?'geçen seansa göre ↑'+e.perf.up+' ='+e.perf.eq+' ↓'+e.perf.dn+
             (e.perf.avg!=null?', ort. '+sgp(e.perf.avg)+'%':'')+'; ':'')+
           e.tam+'/'+e.total+' hareket tamam'+
           (e.off?', +'+e.off+' plan dışı':'')+', hacim '+Math.round(e.vol)+' kg'+
           (wmR!=null?', süre '+wmR+' dk'+(D(d).we?'':' [bitir’e basılmamış]'):'')+')':' — kayıt yok')+'\n';
         /* v91: sıra değiştiyse analiz notu — kıyaslar değişmez, okuma şekli değişir */
-        var oiR=ordInfo(d);
+        var oiR=exR?null:ordInfo(d);
         if(oiR)o+='  >> SIRA DEĞİŞTİ (uygulamanın kaydı, ilk set girişlerinin sırası): '+
           oiR.seq.map(function(n,i){return (i+1)+'. '+n+' (plan '+oiR.by[n].plan+'.)';}).join(' → ')+'.'+
           (oiR.early.length?' Öne alınanlar ('+oiR.early.join(', ')+') daha dinç yapıldı — bu seansta sıçrama beklenir.':'')+
@@ -11093,7 +11252,7 @@ function report(){
       if(r2.kcal!=null)bits.push(r2.kcal+' kcal');else bits.push('kalori girilmedi');
       if(r2.p!=null)bits.push(r2.p+'g P');
       var dt2=dtOf(d),t2=dt2?PROGRAM[dt2]:null;
-      if(t2&&t2.ex.length){var e2=sessionEval(d);bits.push(t2.short+(e2&&!e2.empty?' yapıldı':' YAPILMADI'));}
+      if(t2&&t2.ex.length){var e2=sessionEval(d);bits.push(t2.short+(e2&&e2.exm?' — MUAF seans':(e2&&!e2.empty?' yapıldı':' YAPILMADI')));}
       else if(t2)bits.push(t2.short);
       o+='- '+d+' '+GUN[pd(d).getDay()]+' ['+bits.join(', ')+']\n  '+
         String(r2.note).replace(/\s*\n\s*/g,'\n  ')+'\n';
@@ -11167,6 +11326,14 @@ function report(){
       o+='\n['+c.d+'] '+c.t+'\n';
       c.y.forEach(function(x){o+='  · '+x+'\n';});
     });
+    o+='\n';
+  }
+  /* v108 — muaf seanslar: tarih aralığından bağımsız tam liste (bütün istatistikleri etkiler) */
+  var exmL=keys().filter(function(d){return exmOf(d);});
+  if(exmL.length){
+    o+='## MUAF SEANSLAR (setleri ve notu kayıtlı; hiçbir kıyas, öneri, rekor ve istatistikte kullanılmıyor)\n';
+    exmL.forEach(function(d){var dtM=dtOf(d);
+      o+='- '+d+' '+GUN[pd(d).getDay()]+' · '+(dtM&&PROGRAM[dtM]?PROGRAM[dtM].short:'plan günü yok')+' · '+exmWhy(d)+'\n';});
     o+='\n';
   }
   return o;
@@ -11256,7 +11423,7 @@ function musCardD(){
   }).join('');
   var late=MUSORD.filter(function(k){return mt[k]>0&&MUS[k].pri&&mex[k]>0&&mw[k]<mex[k]*0.85;});
   return '<div class="card dom dom-trn"><div class="hd"><h2>Haftalık Set Sayısı</h2>'+
-    '<span class="meta">'+wp.done+' / '+wp.plan+' antrenman · gri çizgi = o kastan şu ana kadar beklenen</span></div>'+
+    '<span class="meta">'+wpTxt(wp).replace('/',' / ')+' antrenman · gri çizgi = o kastan şu ana kadar beklenen</span></div>'+
     '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:11px">'+rows+'</div>'+
     '<div style="padding:0 18px 16px">'+
     (late.length
@@ -12982,7 +13149,9 @@ function workHero(){
   });
   var pct=totEx?doneEx/totEx:0;
   var head=isTr?(typeName(dt)||t.name):(t?t.label:'Planlanmadı');
-  var line=isTr?(doneEx?doneEx+' / '+totEx+' hareket tamam':(setsDone?setsDone+' set girildi':'henüz başlamadın'))
+  var exH=isTr&&exmOf(cur);
+  var line=exH?'Muaf seans · '+exmWhy(cur)+' · '+setsDone+' set kayıtlı, istatistik dışı'
+          :isTr?(doneEx?doneEx+' / '+totEx+' hareket tamam':(setsDone?setsDone+' set girildi':'henüz başlamadın'))
                :'Bugün antrenman yok — toparlanma günü';
   var eta=isTr?etaLine():'';
   var pills=[];
@@ -13005,7 +13174,7 @@ function workHero(){
         (function(){var oi=isTr?ordInfo(cur):null;if(!oi)return '';
           return '<div class="mheroOrd">↕ Sıra değişti · '+esc(oi.seq[0].split(' / ')[0])+' ile başladın — rapora not düşülüyor</div>';})()+
         (isTr?'<div class="mheroEta" id="g-eta">'+eta+'</div>':'')+'</div>'+
-      (isTr?ringSVG(pct,pct>=1?C.green:''+THC.c40+'',62,doneEx+'/'+totEx):'')+
+      (isTr?(exH?ringSVG(0,THC.c21,62,'muaf'):ringSVG(pct,pct>=1?C.green:''+THC.c40+'',62,doneEx+'/'+totEx)):'')+
     '</div>'+
     durStrip(dt)+
     (lostT?durBox(cur,dt):'')+
@@ -13194,11 +13363,11 @@ function refreshEx(name){
   var e=null;planEx(planOf(cur),cur).forEach(function(x){if(x.n===name)e=x;});
   if(!e)return;
   var row=document.querySelector('[data-ex="'+cssq(name)+'"]');if(!row)return;
-  var ev=evalEx((D(cur).ex||{})[name],tgtOn(e,cur),prevSess(name,cur));
+  var exm=!!exmOf(cur),ev=evalEx((D(cur).ex||{})[name],tgtOn(e,cur),exm?null:prevSess(name,cur));
   var b=row.querySelector('[data-badge]');
-  if(b){b.textContent=ev.label;b.style.color=ev.color;b.style.background=ev.bg;}
+  if(b&&!exm){b.textContent=ev.label;b.style.color=ev.color;b.style.background=ev.bg;}
   var vo=row.querySelector('[data-vol]');if(vo)vo.innerHTML='hacim <b>'+ti(ev.vol)+'</b> kg';
-  var p=prevSess(name,cur),tr=row.querySelector('[data-trend]');
+  var p=exm?null:prevSess(name,cur),tr=row.querySelector('[data-trend]');
   if(tr){
     if(p&&ev.vol>0){var d=(ev.vol-p.vol)/p.vol*100;
       tr.innerHTML='<span style="color:'+(d>1?C.green:d<-1?C.orange:''+THC.c21+'')+'"><b>'+(d>0?'+':'')+d.toFixed(0)+'%</b> hacim</span>';}
@@ -13443,6 +13612,9 @@ app.addEventListener('click',function(ev){
   else if(a==='gosum'){
     dOpen=null;dClosing=false;gTab='s';render();window.scrollTo(0,0);}
   else if(a==='dclose'){dCloseNow();}
+  else if(a==='exmask'){var xd=t.getAttribute('data-d');if(xd)exmAskOpen(xd);}
+  else if(a==='exmno'){exmAskClose();}
+  else if(a==='exmok'){exmApply();}
   else if(a==='gtab'){
     var gk2=t.getAttribute('data-k');
     gTab=gk2;mDrawer=false;mSect=null;calEdit=false;paintMode=null;
