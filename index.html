@@ -1380,6 +1380,9 @@ html.dark .dcap{color:#a49889}
 .rmdot{width:7px;height:7px;border-radius:50%;background:#e3a23f;flex:none;animation:rblink 1.4s infinite}
 .rmini.done .rmdot{background:#9ff0c6;animation:none}
 @keyframes rblink{0%,100%{opacity:1}50%{opacity:.25}}
+/* v109: klavye açıkken (not, kilo, tekrar yazarken) küçük sayaç yazılan yerin üstüne binmesin —
+   sayaç arkada saymaya devam eder, alan bırakılınca geri gelir */
+html.kbd .rmini{display:none}
 .rmtime{font-family:'Fraunces';font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
 .rmex{font-size:11.5px;color:rgba(246,239,225,.7);font-weight:600;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3033,6 +3036,9 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-10',
+  t:'Yazarken dinlenme sayacı gizleniyor (v109)',
+  y:['Küçük dinlenme sayacı not, kilo ya da tekrar yazarken yazılan alanın üstüne biniyordu. Artık klavye açıkken görünmüyor; sayaç arkada saymaya devam ediyor, alandan çıkınca geri geliyor.']},
  {d:'2026-12-06',
   t:'Muaf seans (v108)',
   y:['Bir antrenman seansı “muaf” işaretlenebiliyor: setleri, kiloları, tekrarları, RIR’ı ve notu kayıtlı kalıyor ama hiçbir kıyasta, öneride, rekorda ve istatistikte kullanılmıyor. Seyahat dönüşü, hastalık gibi temsil etmeyen seanslar için.',
@@ -7408,7 +7414,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v108 · 6 Ara 2026';
+var APPVER='v109 · 10 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -13968,6 +13974,11 @@ document.addEventListener('click',function(e){
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFig();});
 document.addEventListener('focusout',function(){
   setTimeout(function(){if(pendingRefresh&&!typing())gymRefresh();},80);
+});
+/* v109 · yazarken küçük dinlenme sayacını gizle (bkz. html.kbd .rmini) */
+document.addEventListener('focusin',function(){if(typing())document.documentElement.classList.add('kbd');});
+document.addEventListener('focusout',function(){
+  setTimeout(function(){if(!typing())document.documentElement.classList.remove('kbd');},60);
 });
 
 /* ============ AÇILIŞ ============ */
