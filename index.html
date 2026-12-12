@@ -3036,6 +3036,10 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-12',
+  t:'Dinlenme sayacı kaybolmuyor (v110)',
+  y:['v109\'daki hata düzeltildi: kilo kutusuna yazıp ✓\'e basınca küçük dinlenme sayacı bir daha görünmüyordu. Telefon, ekran yenilenirken yazma alanının kapandığını bildirmiyordu; uygulama hâlâ yazıldığını sanıp sayacı gizli tutuyordu. Artık durum her an yeniden kontrol ediliyor.',
+     'Antrenman kartındaki kilo ve tekrar kutuları sayacı hiç gizlemiyor. Sayaç yalnız not ve gün alanlarına (kilo, kalori, adım…) yazarken gizleniyor.']},
  {d:'2026-12-10',
   t:'Yazarken dinlenme sayacı gizleniyor (v109)',
   y:['Küçük dinlenme sayacı not, kilo ya da tekrar yazarken yazılan alanın üstüne biniyordu. Artık klavye açıkken görünmüyor; sayaç arkada saymaya devam ediyor, alandan çıkınca geri geliyor.']},
@@ -7414,7 +7418,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v109 · 10 Ara 2026';
+var APPVER='v110 · 12 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -7588,6 +7592,7 @@ function startRest(name,next){
   paintRest();
 }
 function tickRest(){
+  kbdSync();
   if(timer.done)return;
   var l=restLeft();
   if(l<=0){finishRest();return;}
@@ -7611,7 +7616,7 @@ function clearRest(){
   try{if(titleSaved){document.title=titleSaved;titleSaved='';}}catch(e){}
 }
 function stopRest(){clearRest();}
-function paintRest(){var e2=document.getElementById('restbar');if(e2)e2.outerHTML=restBar();}
+function paintRest(){var e2=document.getElementById('restbar');if(e2)e2.outerHTML=restBar();kbdSync();}
 /* sekmeye/uygulamaya dönünce sayacı gerçek saate göre düzelt */
 function resumeRest(){
   if(timer.done)return;
@@ -13975,11 +13980,23 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFig();}
 document.addEventListener('focusout',function(){
   setTimeout(function(){if(pendingRefresh&&!typing())gymRefresh();},80);
 });
-/* v109 · yazarken küçük dinlenme sayacını gizle (bkz. html.kbd .rmini) */
-document.addEventListener('focusin',function(){if(typing())document.documentElement.classList.add('kbd');});
-document.addEventListener('focusout',function(){
-  setTimeout(function(){if(!typing())document.documentElement.classList.remove('kbd');},60);
-});
+/* v109 · yazarken küçük dinlenme sayacını gizle (bkz. html.kbd .rmini)
+   v110 DÜZELTME — v109 sınıfı yalnız focusin/focusout ile açıp kapatıyordu. Kilo kutusuna yazıp
+   ✓'e basınca ekran yeniden çiziliyor, odaktaki kutu DOM'dan kalkıyor; telefon bu durumda
+   focusout göndermiyor. Sınıf açık kalıyor, sayaç kalıcı olarak kayboluyordu.
+   Artık durum her seferinde o anki odaktan okunuyor (kbdOpen) ve sık sık yeniden eşitleniyor:
+   odak olayları, her dokunuş ve sayaç çalışırken her tik. Antrenman kartındaki kilo/tekrar
+   kutuları sayacı gizlemez — orada sayaç lazım; yalnız not ve gün alanları gizler. */
+function kbdOpen(){
+  var ae=document.activeElement;if(!ae||!ae.tagName)return false;
+  if(ae.tagName==='TEXTAREA')return true;
+  if(ae.tagName!=='INPUT')return false;
+  return !(ae.closest&&ae.closest('.gcard'));
+}
+function kbdSync(){document.documentElement.classList.toggle('kbd',kbdOpen());}
+document.addEventListener('focusin',kbdSync);
+document.addEventListener('focusout',function(){setTimeout(kbdSync,60);});
+document.addEventListener('click',function(){setTimeout(kbdSync,0);},true);
 
 /* ============ AÇILIŞ ============ */
 STORE.get(KEY).then(function(res){
