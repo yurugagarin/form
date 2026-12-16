@@ -3036,6 +3036,10 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-16',
+  t:'Planlı ara, önceden veri girilmiş günü de kapsıyor (v111)',
+  y:['Bir güne kilo, kalori ya da not girince uygulama o günün planını (ör. Bacak) kaydediyordu. Planlı ara o güne sonradan eklenirse bu kayıt arayı eziyordu: 15 Ara “antrenman yok” işaretli olduğu halde yapılmamış Bacak sayıldı.',
+     'Artık antrenmansız bir ara eklenince, aradaki hiç set girilmemiş günler aradan okunuyor: antrenman beklenmiyor, gün puanı ve haftalık sayaç eksik saymıyor. Set girdiğin günlere dokunulmuyor. Mevcut veride açılışta bir kez düzeltiliyor.']},
  {d:'2026-12-12',
   t:'Dinlenme sayacı kaybolmuyor (v110)',
   y:['v109\'daki hata düzeltildi: kilo kutusuna yazıp ✓\'e basınca küçük dinlenme sayacı bir daha görünmüyordu. Telefon, ekran yenilenirken yazma alanının kapandığını bildirmiyordu; uygulama hâlâ yazıldığını sanıp sayacı gizli tutuyordu. Artık durum her an yeniden kontrol ediliyor.',
@@ -5168,6 +5172,27 @@ function brkKind(k){for(var i=0;i<BRK_KIND.length;i++)if(BRK_KIND[i][0]===k)retu
 function brkList(){return Array.isArray(S.breaks)?S.breaks.filter(function(b){return b&&b.from&&b.to&&b.to>=b.from;}):[];}
 function brkOn(d){var b=brkList();for(var i=0;i<b.length;i++)if(d>=b[i].from&&d<=b[i].to)return b[i];return null;}
 function brkNoTrack(d){var b=brkOn(d);return !!(b&&!b.track);}
+/* v111 · ANTRENMANSIZ ARA GÜNÜNDE DONMUŞ PLAN
+   Gün alanına (kilo, kalori, not, takviye) bir şey yazılınca o günün planı r.dt'ye donduruluyor
+   (tarih kilidi). Ara o güne SONRADAN eklenirse donmuş tür (ör. Bacak) arayı eziyordu, çünkü
+   effDt önce dtOf'a bakar: 15 Ara "antrenman yok" işaretli olduğu halde yapılmamış Bacak sayıldı.
+   Antrenmansız bir aranın içinde, hiç set girilmemiş ve donmuş türü antrenman günü olan günlerde
+   r.dt silinir; tür planlı aradan gelir ('trav'). Set girilmiş güne dokunulmaz (antrenman yapıldı).
+   Ara silinirse gün yeniden takvim şablonuna döner. Ara kaydedilince, açılışta ve senkronda çalışır. */
+function brkHeal(){
+  var n=0;
+  brkList().forEach(function(b){
+    if(b.train)return;
+    for(var d=b.from;d<=b.to;d=addD(d,1)){
+      var r=S.days[d];if(!r||!r.dt)continue;
+      var t=PROGRAM[r.dt];if(!t||!t.ex||!t.ex.length)continue;
+      if(loggedSets(r))continue;
+      delete r.dt;r._t=Date.now();n++;
+    }
+  });
+  if(n){_pc={};_sc={};_gc={};_lf=null;}
+  return n;
+}
 /* [a, b) aralığındaki takipsiz ara günü sayısı */
 function brkDays(a,b){
   var n=0,last=addD(b,-1);
@@ -7123,6 +7148,7 @@ function syncNow(silent){
       n=mergeRemote(rm);
     }
     if(migrateNames())n++;
+    n+=brkHeal();          /* v111: başka cihazdan gelen donmuş plan da düzelsin */
     var body={files:{}};body.files[GFILE]={content:JSON.stringify(payload())};
     body.files[GXFILE]={content:JSON.stringify(extSnap())};
     return gh('/gists/'+S.sync.gist,{method:'PATCH',body:body}).then(function(){return n;});
@@ -7418,7 +7444,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v110 · 12 Ara 2026';
+var APPVER='v111 · 16 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -10218,7 +10244,7 @@ function brkSave(){
   S.breaks=Array.isArray(S.breaks)?S.breaks:[];
   S.breaks.push({from:f,to:t,kind:v('brkK')||'seyahat',track:c('brkTr'),train:c('brkTn'),note:String(v('brkN')||'').slice(0,120)});
   S.breaks.sort(function(a,b){return a.from<b.from?-1:1;});
-  S._bt=Date.now();brkForm=false;save();brkPaint();toast('planlı ara eklendi');
+  S._bt=Date.now();brkForm=false;brkHeal();save();brkPaint();toast('planlı ara eklendi');
 }
 function brkPaint(){if(phone())gymPaint();else{zi('z-set',settings());refresh();}}
 var relOpen=null;
@@ -14028,7 +14054,8 @@ STORE.get(KEY).then(function(res){
   try{if(migrate99(res&&res.value))mg93=true;}catch(e){}
   var rp=false;try{rp=repair103();}catch(e){}
   try{localDaily();}catch(e){}
-  if(migrateNames()||mg93||rp||_extMsg)STORE.set(KEY,JSON.stringify(S));
+  var bh=false;try{bh=brkHeal()>0;}catch(e){}
+  if(migrateNames()||mg93||rp||bh||_extMsg)STORE.set(KEY,JSON.stringify(S));
   else extSave();
 }).catch(function(){S.startDate=today();}).then(function(){
   if(!S.startDate)S.startDate=today();
