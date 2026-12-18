@@ -2480,6 +2480,12 @@ html.dark .wbnote{color:#a49889}
   line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}
 .mjpace b span{font-family:'Karla';font-size:10px;font-weight:600;color:var(--ink3);margin-left:2px}
 .mjnote{font-size:11px;font-weight:600;color:var(--ink3);line-height:1.5;margin-top:9px}
+.mjfix{margin-top:10px;padding:9px 12px;border-radius:12px;background:#fdeec7;border:1px solid #f0cf7c;color:#6b4a06}
+.mjfix span{display:block;font-size:13px;font-weight:700}
+.mjfix span b{background:#f6c64a;color:#3a2a03;padding:1px 6px;border-radius:6px}
+.mjfix i{display:block;font-style:normal;font-size:11px;font-weight:600;margin-top:3px;opacity:.85}
+html.dark .mjfix{background:rgba(240,190,80,.14);border-color:rgba(240,190,80,.35);color:#f1d79a}
+html.dark .mjfix span b{background:#e3b13f;color:#1d1503}
 /* v78 · haftalık kayıp şeridi */
 .wshero{display:flex;align-items:center;gap:14px;padding:4px 2px 12px}
 .wsk{font-size:9.5px;letter-spacing:1px;font-weight:800;color:var(--ink3)}
@@ -3036,6 +3042,10 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-18',
+  t:'Projeksiyon neye dayanıyor, ne zaman tam veriyle (v112)',
+  y:['Hesap değişmedi. Projeksiyon bugünkü hızından değil, kalori ve tartıdan çıkan bakım kalorisinden ve kalori hedefini her gün yiyeceğin varsayımından hesaplanıyor. Kart bunu söylemediği için “hızın −0.30, gereken −0.33, varış Nisan” çelişkili görünüyordu. Artık Yolculuk kartında pencerenin gerçek uzunluğu (“son 42 gün” değil, ör. son 19 gün), çıkan bakım kalorisi, varsayılan kalori ve beklenen hız yazıyor.',
+     'Sarı kutuda tahminin tam veriyle hesaplanacağı tarih vurgulu: son seyahat/takipsiz ara gününden 42 gün sonra. O tarihe kadar pencere kısa ya da seyahat günlerini içeriyor ve varış tarihi kayabilir. Aynı kutu Hız ve Hedef ile Kilo Takvimi kartlarında da var.']},
  {d:'2026-12-16',
   t:'Planlı ara, önceden veri girilmiş günü de kapsıyor (v111)',
   y:['Bir güne kilo, kalori ya da not girince uygulama o günün planını (ör. Bacak) kaydediyordu. Planlı ara o güne sonradan eklenirse bu kayıt arayı eziyordu: 15 Ara “antrenman yok” işaretli olduğu halde yapılmamış Bacak sayıldı.',
@@ -5286,6 +5296,37 @@ function projInfo(d){
     mPen:mPen,mid:mid,tNow:tNow,k:k,c:c,mToday:mToday,kcalT:kcalT,r0:r0,band:band,
     goal:goal,dw:dw,eta:arr(r0),etaFast:arr(r0+band),etaSlow:arr(r0-band),planEnd:planEndAt(d),arr:arr};
 }
+/* ============ v112 · PROJEKSİYON NEYE DAYANIYOR, NE ZAMAN TAM VERİYLE ============
+   HESAP DEĞİŞMEDİ, yalnız söyleniyor. Kartlar "son 42 gün" yazıyordu; oysa takipsiz ara pencereyi
+   kesince gerçek pencere kısalıyor (18 Ara'da 19 gün) ve içinde seyahat günleri kalıyordu. Projeksiyon
+   bugünkü hızından değil, pencereden türetilen bakım kalorisinden ve kalori HEDEFİNİ her gün yiyeceğin
+   varsayımından çıkar; gözlenen hızla (−0.30) çelişebilir (−0.18 → 17 Nis). Artık kartta pencere,
+   bakım, varsayılan kalori ve beklenen hız yazıyor.
+   projFix(): pencerede düzensiz beslenme günü kalmayacağı ilk gün = son böyle ara günü + 42.
+   Düzensiz: takipsiz her ara ve "kalori takibi var" olsa da seyahat/tatil/hastalık arası. */
+function brkNoisy(b){return !b.track||b.kind!=='diger';}
+function projFix(pj,d){
+  d=d||today();
+  var last=null;
+  brkList().forEach(function(b){if(b.from<=d&&brkNoisy(b)&&(!last||b.to>last))last=b.to;});
+  if(!last)return null;
+  var fix=addD(last,PROJ_WIN);if(fix<=d)return null;
+  var nIn=0;
+  if(pj&&pj.ok)for(var x=pj.from;x<=pj.end;x=addD(x,1)){var b=brkOn(x);if(b&&brkNoisy(b)&&!brkNoTrack(x))nIn++;}
+  return {d:fix,last:last,nIn:nIn};
+}
+function projWhy(pj){
+  return 'Bu tarih bugünkü hızından hesaplanmıyor: son <b>'+pj.days+' günün</b> ('+fdate(pj.from)+' – '+fdate(pj.end)+
+    ') kalorisi ve tartısından bakım kalorin <b>≈ '+ti(Math.round(pj.mToday/10)*10)+' kcal</b> çıkıyor; her gün <b>'+ti(pj.kcalT)+
+    ' kcal</b> yiyeceğin varsayılınca beklenen hız <b>'+sgn2(-pj.r0)+' kg/hf</b>, kilo düştükçe yavaşlıyor. Planlı ara günlerinde kayıp 0 sayılır.';
+}
+function projFixHTML(pj){
+  var f=projFix(pj);if(!f)return '';
+  return '<div class="mjfix"><span>Tahmin <b>'+flong(f.d)+'</b>’den itibaren tam veriyle</span><i>'+
+    (pj&&pj.ok?'Pencere şu an '+pj.days+' / '+PROJ_WIN+' gün':'Pencere henüz kurulmadı')+
+    (f.nIn?' · içinde '+f.nIn+' seyahat/ara günü var, kalorisi eksik girilmiş olabilir':'')+
+    ' · o güne kadar varış tarihi kayabilir</i></div>';
+}
 /* projeksiyon eğrisi: bugünden x gününe beklenen trend kilo (takipsiz ara günlerinde düz) */
 function projAt(pj,r,x){
   var t=dietDays(today(),x)/7;
@@ -7444,7 +7485,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v111 · 16 Ara 2026';
+var APPVER='v112 · 18 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -8542,7 +8583,7 @@ function paceCard(desk){
   var head='<div class="shead"><div><div class="stitle">Hız ve Hedef</div><div class="ssub">21 gün hız · 42 gün projeksiyon</div></div></div>';
   if(!st)return '<div class="scard static dom dom-nut">'+head+'<div class="sempty">Kilo kaydı birikince dolacak</div></div>';
   var tn=paceTone(st.type);
-  var o='<div class="pqstat" style="background:'+hexa(tn[0],.13)+';color:'+tn[0]+'"><b>'+tn[1]+' '+esc(st.title||'')+'</b><span>'+st.msg+'</span></div>'+paceRows(st);
+  var o='<div class="pqstat" style="background:'+hexa(tn[0],.13)+';color:'+tn[0]+'"><b>'+tn[1]+' '+esc(st.title||'')+'</b><span>'+st.msg+'</span></div>'+projFixHTML(st.pj)+paceRows(st);
   if(st.type==='slow'&&st.sug!=null&&Math.abs(st.delta)>=30)
     o+='<button class="mbtn dark" data-a="usetdee" data-v="'+st.sug+'" style="margin-top:6px">Adım yetmezse: kalori hedefini '+ti(st.sug)+' yap ('+(st.delta>0?'+':'')+ti(st.delta)+')</button>';
   if(desk)o+='<div class="pdesk"><div>'+paceChart1(st)+'</div><div>'+paceChart2(st)+'</div></div>';
@@ -8555,7 +8596,7 @@ function paceDetail(){
   var tn=paceTone(st.type);
   return '<div class="pqstat" style="background:'+hexa(tn[0],.13)+';color:'+tn[0]+';margin-bottom:12px"><b>'+tn[1]+' '+esc(st.title||'')+'</b><span>'+st.msg+'</span></div>'+
     '<div class="dxh">KİLO VE PROJEKSİYON</div>'+paceChart1(st)+
-    (st.pj&&st.pj.ok?xp('prj2','Kalın çizgi trend kilo, noktalar tartılar. Bugünden sonrası projeksiyon: son 42 günden hesaplanan bakım, kilo düştükçe kilo başına günde '+
+    (st.pj&&st.pj.ok?xp('prj2','Kalın çizgi trend kilo, noktalar tartılar. Bugünden sonrası projeksiyon: son '+st.pj.days+' günden hesaplanan bakım ve her gün kalori hedefini yiyeceğin varsayımı; kilo düştükçe kilo başına günde '+
       fx(kDecay(),0)+' kcal azalır; bu yüzden eğri düz değil, yavaşlayarak iner. Soluk alan beklenen hızın %95 bandı ('+sgn2(-st.pj.r0)+' ±'+fx(st.pj.band,2)+
       '). Taralı alanlar planlı aralar — orada kayıp 0 sayıldığı için eğri düz gider.'):'')+
     '<div class="dxh" style="margin-top:18px">HIZ GEÇMİŞİ</div>'+paceChart2(st)+
@@ -10404,7 +10445,7 @@ function motJourney(){
   }
   var next=null;stones.forEach(function(s){if(!s.d&&(next==null||s.k>next.k))next=s;});
   return {b0:b0,g0:g0,tn:tn,lost:lost,pW:pW,pT:pT,si:si,act:act,req:req,end:end,proj:proj,lead:lead,
-    stones:stones,next:next};
+    stones:stones,next:next,pj:pjJ};
 }
 function motTrack(j){
   var W=340,H=66,PL=12,PR=22,Y=32,len=W-PL-PR;
@@ -10669,8 +10710,11 @@ function motJourneyCard(){
     note=j.lead>=1
       ?'Plan bitişi '+pe+' — bu hızda yaklaşık <b>'+Math.round(j.lead)+' hafta</b> tampon var. '
       :(j.lead>-1?'Plan bitişi '+pe+' — tam takvimde (±1 hafta). ':'Plan bitişi '+pe+' — projeksiyon '+Math.round(-j.lead)+' hafta sonra. ');
-    note+='Tahmin son 42 günün kalori ve tartısından; kilo düştükçe bakım da düştüğü için hız yavaşlar, planlı ara günlerinde kayıp 0 sayılır. Her tartıyla yeniden hesaplanır.';
+    note+=(j.pj&&j.pj.ok&&j.pj.eta&&j.proj===j.pj.eta.d)
+      ?projWhy(j.pj)+' Her tartıyla yeniden hesaplanır.'
+      :'Tahmin son 21 günün tartı hızından (kalori verisi yetmedi). Her tartıyla yeniden hesaplanır.';
   }
+  var fixH=projFixHTML(j.pj);
   var passed=j.stones.filter(function(s){return s.d;});
   var nx=j.next?'<div class="mjnext"><span>Sonraki durak <b>'+j.next.k+' kg</b></span>'+
       '<span><b>'+fx(Math.max(0,j.tn-j.next.k),1)+'</b> kg kaldı</span></div>':'';
@@ -10679,7 +10723,7 @@ function motJourneyCard(){
       '<div class="mjgone"><b style="color:'+(j.lost>0?C.blue:'var(--ink3)')+'">'+(j.lost>0?'−':'')+fx(Math.abs(j.lost),1)+'</b><i>kg geride</i></div></div>'+
     '<div class="mjsub">'+sub+'</div>'+
     '<div class="mjtrack">'+motTrack(j)+'</div>'+
-    nx+pace+motWeeklyHTML(j.req)+
+    nx+pace+fixH+motWeeklyHTML(j.req)+
     (passed.length?'<div class="mjnote">Geçilen duraklar: '+passed.map(function(s){return '<b>'+s.k+'</b> ('+fshort(s.d)+')';}).join(' · ')+'</div>':'')+
     (note?'<div class="mjnote">'+note+'</div>':'')+
   '</div>';
@@ -10769,7 +10813,7 @@ function motCalCard(){
     g+='<div class="ncalrow'+(w===0?' now':'')+'"><span class="nwk">'+(wn>0&&wn<=S.weeks?wkLabel(wn):'')+'</span>'+cells+'</div>';
   }
   var note=(f.own==='proj'
-      ?'Projeksiyon: son 42 günün kalori ve tartısından beklenen hız <b>'+sgn2(f.rate)+' kg/hf</b>; kilo düştükçe yavaşlar, planlı ara günlerinde kayıp 0. '+
+      ?'Projeksiyon: son '+((projInfo(today())||{}).days||PROJ_WIN)+' günün kalorisi ve tartısından, her gün kalori hedefini yiyeceğin varsayımıyla beklenen hız <b>'+sgn2(f.rate)+' kg/hf</b>; kilo düştükçe yavaşlar, planlı ara günlerinde kayıp 0. '+
         (f.gd<=f.to?'<b>'+fx(j.g0,0)+' kg</b> → <b>'+flong(f.gd)+'</b>. ':'')+'Geçmiş günlerde tartın, bugünden sonra beklenen trend kilo yazar; her tartıyla yeniden hesaplanır.'
       :f.own
       ?'Hız: son 21 günün eğimi <b>'+fx(f.rate,2)+' kg/hf</b>. '
@@ -10777,7 +10821,7 @@ function motCalCard(){
     (f.own==='proj'?'':(f.gd<=f.to?'Bu hızla <b>'+fx(j.g0,0)+' kg</b> → <b>'+flong(f.gd)+'</b>. ':'')+
     'Geçmiş günlerde tartın, bugünden sonra beklenen trend kilo yazar. Doğrusal tahmin: kesim ilerledikçe hız '+
     'yavaşlar, uzak aylar iyimser kalır — her tartıyla yeniden hesaplanır.');
-  return '<div class="scard static dom dom-bod mcal">'+head+g+'<div class="mjnote">'+note+'</div></div>';
+  return '<div class="scard static dom dom-bod mcal">'+head+g+'<div class="mjnote">'+note+'</div>'+(f.own==='proj'?projFixHTML(projInfo(today())):'')+'</div>';
 }
 function motStrengthCard(){
   var cd=cutData();
