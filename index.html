@@ -1037,6 +1037,18 @@ body.ovlock{position:fixed;left:0;right:0;width:100%}
 .mheroS{font-size:11.5px;font-weight:600;color:var(--ink2);margin-top:2px}
 .gord{color:#c98b2e;letter-spacing:.2px}
 .mheroOrd{font-size:11px;font-weight:700;color:#c98b2e;margin-top:4px}
+.dbadge{display:flex;align-items:center;gap:11px;margin:0 0 9px}
+.dbN{flex:none;display:flex;align-items:baseline;gap:4px;padding:6px 11px 7px;border-radius:12px;
+  background:linear-gradient(135deg,#f9d877,#eaa93c);color:#3b2a0c;
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 4px 12px -5px rgba(196,132,28,.65)}
+.dbN b{font-family:'Fraunces';font-size:27px;font-weight:600;line-height:1;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.dbN i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:#6d4b10}
+.dbT{min-width:0}
+.dbT b{display:block;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.2;letter-spacing:-.1px}
+.dbT i{display:block;font-style:normal;font-size:9.5px;letter-spacing:1px;font-weight:700;color:var(--ink3);margin-top:3px}
+.dbT u{text-decoration:none;color:var(--wrn)}
+.hero .dbadge{margin-bottom:6px}
+.hero .dbN b{font-size:30px}
 .mheroEta{font-size:12px;font-weight:600;color:var(--ink2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mheroEta:empty{display:none}
 .mheroEta b{font-weight:800;color:var(--ink)}
@@ -1809,6 +1821,7 @@ html.dark .mhero.tr{border-left-color:var(--trn)}
 html.dark .mhero::after{background:linear-gradient(var(--rec-t),transparent)}
 html.dark .mhero.tr::after{background:linear-gradient(var(--trn-t),transparent)}
 html.dark .mheroKick{color:var(--ink3)}
+html.dark .dbN{box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 4px 14px -6px rgba(234,169,60,.45)}
 html.dark .mheroS{color:var(--ink2)}
 html.dark .tgl{border:1px solid #49433b;background:#34302a}
 html.dark .tgl i{background:#11100e;box-shadow:0 1px 3px rgba(0,0,0,0.55)}
@@ -3042,6 +3055,9 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-19',
+  t:'Gün sayacı öne çıktı (v113)',
+  y:['Özet ve Gün ekranındaki ana kartın en üstünde programın kaçıncı günü büyük, sarı bir rozetle yazıyor. Yanında başlangıçtan bu yana geçen süre ay · hafta · gün olarak, altında program haftası (ör. HAFTA 18 / 25) duruyor. Bugün dahil sayılıyor; başlangıç gününe denk gelen günlerde “Tam N ay oldu” yazıyor.']},
  {d:'2026-12-18',
   t:'Projeksiyon neye dayanıyor, ne zaman tam veriyle (v112)',
   y:['Hesap değişmedi. Projeksiyon bugünkü hızından değil, kalori ve tartıdan çıkan bakım kalorisinden ve kalori hedefini her gün yiyeceğin varsayımından hesaplanıyor. Kart bunu söylemediği için “hızın −0.30, gereken −0.33, varış Nisan” çelişkili görünüyordu. Artık Yolculuk kartında pencerenin gerçek uzunluğu (“son 42 gün” değil, ör. son 19 gün), çıkan bakım kalorisi, varsayılan kalori ve beklenen hız yazıyor.',
@@ -7485,7 +7501,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v112 · 18 Ara 2026';
+var APPVER='v113 · 19 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -12907,13 +12923,35 @@ function todayHero(){
   pills.push([f.w!=null?fx(f.w,1):'—','kg bugün',f.w!=null?''+THC.c13+'':''+THC.c28+'']);
   return {f:f,col:col,dc:dc,head:head,line:line,pills:pills};
 }
+/* v113 · GÜN SAYACI — programın kaçıncı günü, yanında ay · hafta · gün dökümü.
+   Bugün dahil sayılır (progDay ile aynı): 21 Ağu başlangıçta 20 Ara 122. gün = tam 4 ay.
+   Ay takvim ayıdır (21'den 21'e); ayın kısa olduğu yerde ayın son günü alınır. */
+function sinceParts(a,b){ /* a dahil, b hariç */
+  var da=pd(a),db=pd(b);
+  function at(n){var x=new Date(da.getFullYear(),da.getMonth()+n,1);
+    x.setDate(Math.min(da.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x;}
+  var m=(db.getFullYear()-da.getFullYear())*12+db.getMonth()-da.getMonth();
+  while(m>0&&at(m)>db)m--;
+  var r=Math.max(0,Math.round((db-at(m))/864e5));
+  return {m:m,w:Math.floor(r/7),d:r%7};
+}
+function dayBadge(dl,date){
+  var t=today(),pdn=progDay(t),wk=weekIdx(t);
+  var sub=(date?flong(t)+' · ':'');
+  if(pdn<1)return '<div class="dbadge"><div class="dbN"><b>'+(1-pdn)+'</b><i>GÜN SONRA</i></div>'+
+    '<div class="dbT"><b>Program başlıyor</b><i>'+sub+'BAŞLANGIÇ '+flong(S.startDate).toUpperCase()+'</i></div></div>';
+  var p=sinceParts(S.startDate,addD(t,1)),a=[];
+  if(p.m)a.push(p.m+' ay');if(p.w)a.push(p.w+' hafta');if(p.d)a.push(p.d+' gün');
+  var dur=(p.m&&!p.w&&!p.d)?'Tam '+p.m+' ay oldu':a.join(' · ');
+  return '<div class="dbadge"><div class="dbN"><b>'+pdn+'.</b><i>GÜN</i></div>'+
+    '<div class="dbT"><b>'+dur+'</b><i>'+sub+'HAFTA '+wkLabel(wk)+(wk<=S.weeks?' / '+S.weeks:'')+(dl?' · <u>DELOAD</u>':'')+'</i></div></div>';
+}
 function heroD(){
   var h=todayHero(),f=h.f;
   var pct=f.fs.done/f.fs.total;
   return '<div class="hero'+(f.isTr?' tr':'')+'">'+
     '<div class="heroL">'+
-      '<div class="heroKick">'+flong(today())+' · '+progDay(today())+'. gün · hafta '+wkLabel(weekIdx(today()))+
-        (f.dl?' <b>DELOAD</b>':'')+'</div>'+
+      dayBadge(f.dl,true)+
       '<div class="heroH">'+esc(h.head)+'</div>'+
       '<div class="heroS">'+esc(h.line)+'</div>'+
       '<div class="heroPills">'+h.pills.map(function(p){
@@ -12945,7 +12983,7 @@ function heroM(){
   var pct=f.fs.done/f.fs.total;
   return '<div class="mhero'+(f.isTr?' tr':'')+'">'+
     '<div class="mheroTop">'+
-      '<div><div class="mheroKick">'+progDay(today())+'. GÜN · HAFTA '+wkLabel(weekIdx(today()))+(f.dl?' · DELOAD':'')+'</div>'+
+      '<div>'+dayBadge(f.dl,false)+
         '<div class="mheroH">'+esc(h.head)+'</div>'+
         '<div class="mheroS">'+esc(h.line)+'</div></div>'+
       ringSVG(pct,pct>=1?C.green:''+THC.c40+'',62,f.fs.done+'/'+f.fs.total)+
