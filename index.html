@@ -2767,7 +2767,7 @@ var PROGRAM={
     {n:'Oturarak kablo row',s:3,r:[10,12]},
     {n:'Face pull',s:3,r:[12,15]},
     {n:'Kablo curl',s:3,r:[10,15]},
-    {n:'Eğik dambıl curl',s:3,r:[10,12]}]},
+    {n:'Tek kol dambıl preacher curl',s:3,r:[10,12]}]},   /* v114 · 21 Ara: Eğik dambıl curl yerine */
   /* v66 · 8 Eyl: Romanian deadlift çıkarıldı (bel ağrısı). Kaybedilen 3 set
      Leg press ve Leg curl'e dağıtıldı — yeni hareket eklenmedi. */
   gun3:{label:'Bacak',name:'Bacak',short:'Bacak',code:'BAC',color:C.violet,ex:[
@@ -2900,7 +2900,15 @@ var PROGHIST=[
           {n:'Oturarak dambıl omuz press',s:3,r:[8,12]},
           {n:'Kablo yan kaldırış',s:4,r:[10,15]},
           {n:'Kafa üstü triceps ekstansiyon',s:3,r:[10,15]},
-          {n:'Halat pushdown',s:3,r:[12,15]}]}}
+          {n:'Halat pushdown',s:3,r:[12,15]}]}},
+  /* 21 Ara öncesi — Çekiş'in son hareketi Eğik dambıl curl'dü (sonra Tek kol dambıl preacher curl) */
+  {to:'2026-12-21',days:{
+    gun2:[{n:'Lat pulldown / Barfiks',s:4,r:[8,12]},
+          {n:'Makine row',s:3,r:[8,12]},
+          {n:'Oturarak kablo row',s:3,r:[10,12]},
+          {n:'Face pull',s:3,r:[12,15]},
+          {n:'Kablo curl',s:3,r:[10,15]},
+          {n:'Eğik dambıl curl',s:3,r:[10,12]}]}}
 ];
 /* d tarihinde o plan gününde yürürlükte olan hareket listesi.
    d verilmezse bugünkü (yani PROGRAM'daki) liste döner. */
@@ -2928,6 +2936,12 @@ function planLen(dt,d){return planEx(dt,d).length;}
    Uygulamanın kendi sürüm notları buraya GİRMEZ; onlar RELEASES'te ve
    yalnızca Daha → Uygulama ekranında görünür. */
 var CHANGES=[
+ {d:'2026-12-21',
+  t:'Çekiş: Eğik dambıl curl yerine Tek kol dambıl preacher curl',
+  y:['SEBEP: Eğik dambıl curl\'de kendimi rahat hissetmiyordum. Eğik sehpanın sırtlığı preacher pedi olarak kullanılıyor: pazu pede yaslı, omuz rahat, gövdeyle hile yok. Biceps kol açıkken yine en çok zorlanıyor.',
+     'AYNI SIRA VE HEDEF: Çekiş\'in son hareketi, 3×10-12. Tek kol: önce zayıf kol, sonra öbürü aynı tekrar; bir set = iki kol. Kilo tek dambılın kilosu, kademe 2 kg. Dinlenme 60 sn (kollar sırayla çalıştığı için).',
+     'HACİM DEĞİŞMEDİ: biceps\'e 1 birim, 3 set. Omuz & Kol\'daki Preacher curl ayrı hareket ve ayrı hat; ikisi birbirini etkilemez.',
+     'GEÇMİŞ VERİ: Eğik dambıl curl kayıtları ve rekorları duruyor; 21 Ara öncesi Çekiş günleri tarih kilidiyle Eğik dambıl curl\'lü değerlendiriliyor. Yeni hareket kendi geçmişiyle sıfırdan başlıyor. 21–27 Ara arasında güncelleme gelmeden Eğik dambıl curl adıyla girilen setler yeni harekete taşınıyor.']},
  {d:'2026-10-24',
   t:'Omuz/Kol: Hammer curl yerine Kablo curl',
   y:['SEBEP: Hareket kabloyla yapılmaya başlandı. Kabloda gerginlik hareket boyunca kaybolmuyor; dambılla aynı hat sayılamaz (yük, makara oranı ve kuvvet eğrisi farklı), bu yüzden aynı ad altında devam etmek kıyasları bozardı.',
@@ -3055,6 +3069,9 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-21',
+  t:'Çekiş: Tek kol dambıl preacher curl (v114)',
+  y:['Çekiş gününün son hareketi Eğik dambıl curl yerine Tek kol dambıl preacher curl: eğik sehpanın sırtlığına pazunu yaslayıp tek kolla curl. 3×10-12, kilo tek dambılın kilosu, kademe 2 kg. Eski kayıtlar duruyor; bugün eski adla girdiğin setler yeni harekete taşındı.']},
  {d:'2026-12-19',
   t:'Gün sayacı öne çıktı (v113)',
   y:['Özet ve Gün ekranındaki ana kartın en üstünde programın kaçıncı günü büyük, sarı bir rozetle yazıyor. Yanında başlangıçtan bu yana geçen süre ay · hafta · gün olarak, altında program haftası (ör. HAFTA 18 / 25) duruyor. Bugün dahil sayılıyor; başlangıç gününe denk gelen günlerde “Tam N ay oldu” yazıyor.']},
@@ -3922,6 +3939,7 @@ var EXMUS={
   'Face pull'                    :{rear:1,back:.5},
   'Kablo curl'                   :{bi:1},
   'Eğik dambıl curl'             :{bi:1},
+  'Tek kol dambıl preacher curl' :{bi:1},
   'Squat / Hack squat'           :{leg:1},
   'Romanian deadlift'            :{leg:1,back:.5},
   'Leg press'                    :{leg:1},
@@ -4049,6 +4067,12 @@ var FIG={
    HD(70,26)+P('70,42 70,68')+P('70,68 62,90')+P('70,68 78,90')+
    P('64,44 60,62','g')+HND(58,66,'g')+
    P('64,44 62,58 50,50')+HND(47,48)+AR('M46,66 Q38,58 42,46');},
+ /* v114 · tek kol dambıl preacher: eğik sehpanın sırtlığının arkasında ayakta, kol sırtlığın üstünden sarkar */
+ preacherDB:function(){return GND()+BX(62,84,46,8,3)+SLAB(46,44,76,84)+
+   HD(34,22)+P('38,31 24,60')+P('24,60 17,90')+P('24,60 31,90')+
+   P('42,36 58,52')+
+   P('58,52 70,68','g')+DB(73,71,'g')+
+   P('58,52 61,33')+DB(62,30)+AR('M86,64 Q92,44 74,32');},
  preacher:function(){return GND()+BX(20,74,20,8,3)+
    '<path d="M34,74 L34,60 L76,44 L84,54 L44,74 Z" fill="'+FI.pad+'" stroke="'+FI.ps+'" stroke-width="2"/>'+
    HD(30,44)+P('34,52 34,70')+
@@ -4122,6 +4146,7 @@ var EXMETA={
  'Makine row':['rowChest','chest supported machine row','Göğüs destekli row makinesi ya da oturarak makine row — hangisi boşsa. Ağırlığı karnına doğru çek, omuzları geriye sık. Bele yük binmez.',105],
  'Oturarak kablo row':['rowSeat','seated cable row','Göğüs dik, kolu karnına çek, sonda kürek kemiklerini sık. Gövdeyi sallama.',105],
  'Face pull':['facePull','face pull','Halatı yüz hizana çek, dirsekleri geriye ve yukarı aç. Duruşu düzeltir.',60],
+ 'Tek kol dambıl preacher curl':['preacherDB','single arm dumbbell preacher curl','Eğik sehpanın sırtlığı preacher pedi olur: koltuk altın pedin üst kenarında, pazunun arkası pede yapışık. Kilitlemeden in, en altta zıplatma. Önce zayıf kol, sonra öbürü; kilo tek dambılın kilosu.',60],
  'Eğik dambıl curl':['curlIncline','incline dumbbell curl','Eğik sedyede kollar gövdenin gerisinde sarkar; biceps en gergin yerden çalışır.',90],
  'Kablo curl':['curlCable','cable biceps curl','Alt makara, dirsek gövdeye sabit. Kabloda gerginlik hiç kaybolmaz.',60],
  'Squat / Hack squat':['squat','hack squat machine','Serbest squat formun oturmadıysa hack squat makinesiyle başla — öğrenmesi kolay, bel riski düşük.',150],
@@ -5205,6 +5230,25 @@ function brkNoTrack(d){var b=brkOn(d);return !!(b&&!b.track);}
    Antrenmansız bir aranın içinde, hiç set girilmemiş ve donmuş türü antrenman günü olan günlerde
    r.dt silinir; tür planlı aradan gelir ('trav'). Set girilmiş güne dokunulmaz (antrenman yapıldı).
    Ara silinirse gün yeniden takvim şablonuna döner. Ara kaydedilince, açılışta ve senkronda çalışır. */
+/* v114 · ÇEKİŞ: EĞİK DAMBIL CURL → TEK KOL DAMBIL PREACHER CURL (21 Ara)
+   Güncelleme gelmeden eski adla girilen setler yeni harekete taşınır (24 Eki Hammer → Kablo
+   curl geçişiyle aynı kural). Yalnız 21–27 Ara arasındaki Çekiş günleri; 21 Ara öncesine
+   dokunulmaz. Yeni adla set varsa hiçbir şey yapılmaz. Açılışta ve senkrondan sonra çalışır;
+   ikinci kez bir şey değiştirmez. */
+var PC_FROM='2026-12-21',PC_TO='2026-12-27',PC_OLD='Eğik dambıl curl',PC_NEW='Tek kol dambıl preacher curl';
+function pcHeal(){
+  var n=0;
+  Object.keys(S.days||{}).forEach(function(d){
+    var r=S.days[d];if(d<PC_FROM||d>PC_TO||!r||!r.ex||!r.ex[PC_OLD]||!r.ex[PC_OLD].length)return;
+    if((r.dt||effDt(d))!=='gun2')return;
+    if(r.ex[PC_NEW]&&r.ex[PC_NEW].length)return;
+    r.ex[PC_NEW]=r.ex[PC_OLD];delete r.ex[PC_OLD];
+    if(Array.isArray(r.ord))r.ord=r.ord.map(function(x){return x===PC_OLD?PC_NEW:x;});
+    r._t=Date.now();n++;
+  });
+  if(n){_pc={};_sc={};_gc={};_lf=null;}
+  return n;
+}
 function brkHeal(){
   var n=0;
   brkList().forEach(function(b){
@@ -6714,7 +6758,7 @@ var _gc={};
    barbell/plaka kabul edilir. */
 var EXINC={
   'Eğik dambıl press':4,'Düz dambıl press':4,'Oturarak dambıl omuz press':4,
-  'Eğik dambıl curl':4,'Hammer curl':2,'Oturarak dambıl yan kaldırış':4,
+  'Eğik dambıl curl':4,'Tek kol dambıl preacher curl':2,'Hammer curl':2,'Oturarak dambıl yan kaldırış':4,
   'Skullcrusher':4,
   'Kablo yan kaldırış':5,'Tek kol kablo yan kaldırış':5,'Kablo curl':5,
   'Kablo fly':5,'Halat pushdown':5,'Kafa üstü triceps ekstansiyon':5,
@@ -6775,7 +6819,7 @@ var EXKIND={
   'Makine omuz press':'c','Dar tutuş bench / Dips':'c',
   'Kablo yan kaldırış':'p','Oturarak dambıl yan kaldırış':'p','Tek kol kablo yan kaldırış':'p',
   'Kafa üstü triceps ekstansiyon':'i','Halat pushdown':'i','Face pull':'i',
-  'Kablo curl':'i','Eğik dambıl curl':'i','Hammer curl':'i','Preacher curl':'i',
+  'Kablo curl':'i','Eğik dambıl curl':'i','Tek kol dambıl preacher curl':'i','Hammer curl':'i','Preacher curl':'i',
   'Skullcrusher':'i','Kablo fly':'i','Leg curl':'i','Leg extension':'i',
   'Ayakta calf raise':'i','Cable crunch':'i'
 };
@@ -7206,6 +7250,7 @@ function syncNow(silent){
     }
     if(migrateNames())n++;
     n+=brkHeal();          /* v111: başka cihazdan gelen donmuş plan da düzelsin */
+    n+=pcHeal();           /* v114: eski adla girilmiş geçiş günü setleri */
     var body={files:{}};body.files[GFILE]={content:JSON.stringify(payload())};
     body.files[GXFILE]={content:JSON.stringify(extSnap())};
     return gh('/gists/'+S.sync.gist,{method:'PATCH',body:body}).then(function(){return n;});
@@ -7501,7 +7546,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v113 · 19 Ara 2026';
+var APPVER='v114 · 21 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -14137,6 +14182,7 @@ STORE.get(KEY).then(function(res){
   var rp=false;try{rp=repair103();}catch(e){}
   try{localDaily();}catch(e){}
   var bh=false;try{bh=brkHeal()>0;}catch(e){}
+  try{if(pcHeal()>0)bh=true;}catch(e){}
   if(migrateNames()||mg93||rp||bh||_extMsg)STORE.set(KEY,JSON.stringify(S));
   else extSave();
 }).catch(function(){S.startDate=today();}).then(function(){
