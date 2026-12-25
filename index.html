@@ -3075,6 +3075,11 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-25',
+  t:'Her yerde tek hız (v116)',
+  y:['Yolculuk, Özet, Takvim ve rapor kilo verme hızını ayrı ayrı yöntemlerle hesaplıyordu; aynı ekranda beş farklı sayı görünüyordu. Artık “Hızın” her yerde aynı: Takvim → Kilo’daki temiz trendin hızı (alkol, tuz, karbonhidrat ve tartı koşulu gürültüsü olmayan tartılar, son 28 gün).',
+     'Haftalık şerit de temiz trendden geliyor ve Takvim’deki hafta hafta tablosuyla aynı. Yarım hafta ve “son 4 haftanın ortalaması” kalktı.',
+     'Projeksiyonun varsayımı artık ikinci bir hız gibi değil, günlük kalori açığı olarak yazıyor. Varış tarihi, gereken hız, öneri ve gün puanlarının hesabı değişmedi.']},
  {d:'2026-12-21',
   t:'Çekiş: EZ bar curl (v115)',
   y:['Çekiş gününün son hareketi EZ bar curl: sabit EZ bar, geniş (dış) tutuş, 3×8-12, kademe 2 kg. Tek kol dambıl preacher curl da kolunu zorladığı için aynı gün bırakıldı. Eğik dambıl curl kayıtları duruyor.']},
@@ -5226,6 +5231,22 @@ function slopeRange(from,to){
   return s;
 }
 function trendSlope(days){var s=slopeInfo(days);return s?s.slope:null;}
+/* ============ v116 · TEK HIZ ============
+   Ekranda "hız" diye yazan her ölçüm buradan gelir: temiz trendin (cleanFit) eğimi, yani Takvim →
+   Kilo'daki "Hız". Önceden Yolculuk/Özet/rapor ham 21 günü, Takvim temiz 28 günü, haftalık şerit
+   ham ortalama farkını yazıyordu; aynı gün beş ayrı sayı görünüyordu. Temiz trend kurulamazsa
+   (6'dan az temiz tartı) ham 21 güne düşer ve bunu clean:false ile söyler.
+   Projeksiyonun kalori varsayımı hız DEĞİL, günlük açık (kcal) olarak yazılır: kcalOpen().
+   projInfo ve paceStatus'un kararı değişmedi. */
+function rateInfo(){
+  var f=cleanFit();
+  if(f){var ss=f.sd*f.sd*(f.k-2),sr=f.b*f.b*f.sxx;
+    return {slope:f.r,band:f.rb,n:f.k,win:f.n,sd:f.sd,r2:(ss+sr)>0?sr/(ss+sr):null,clean:true};}
+  var s=slopeInfo(21);if(s){s.win=21;s.clean=false;}
+  return s;
+}
+function rateSrc(q){return 'son '+q.win+' günde '+q.n+(q.clean?' temiz tartı':' tartı (temiz tartı yetmedi)');}
+function kcalOpen(r){var k=Math.round(Math.abs(r)*KCAL_PER_KG/7/10)*10;return 'günde ≈ '+ti(k)+' kcal '+(r<0?'fazla':'açık');}
 
 /* ============ v93 · PLANLI ARALAR ============
    S.breaks = [{from,to,kind,track,train,note}] — takvimdeki "Seyahat" gün türüyle
@@ -5397,7 +5418,7 @@ function projFix(pj,d){
 function projWhy(pj){
   return 'Bu tarih bugünkü hızından hesaplanmıyor: son <b>'+pj.days+' günün</b> ('+fdate(pj.from)+' – '+fdate(pj.end)+
     ') kalorisi ve tartısından bakım kalorin <b>≈ '+ti(Math.round(pj.mToday/10)*10)+' kcal</b> çıkıyor; her gün <b>'+ti(pj.kcalT)+
-    ' kcal</b> yiyeceğin varsayılınca beklenen hız <b>'+sgn2(-pj.r0)+' kg/hf</b>, kilo düştükçe yavaşlıyor. Planlı ara günlerinde kayıp 0 sayılır.';
+    ' kcal</b> yersen <b>'+kcalOpen(pj.r0)+'</b> oluşur; kilo düştükçe bu açık küçülür. Planlı ara günlerinde kayıp 0 sayılır.';
 }
 function projFixHTML(pj){
   var f=projFix(pj);if(!f)return '';
@@ -5420,7 +5441,7 @@ function projAt(pj,r,x){
    Özet kartı, masaüstü kartı, otomatik hedef, Motivasyon ve rapor bunu okur. */
 function paceStatus(){
   var td=today(),rq=reqInfo(td);if(!rq)return null;
-  var pj=projInfo(td),hold=brkRecent(td),si=slopeInfo(21);
+  var pj=projInfo(td),hold=brkRecent(td),si=rateInfo();
   var o={rq:rq,pj:pj,hold:hold,si:si,type:'nodata'};
   if(rq.done){o.type='goal';o.title='Hedefe ulaşıldı';o.msg='Hedef kiloya ulaşıldı — açığı kapat, bakıma geç.';return o;}
   if(hold){o.type='hold';o.title='Planlı ara — öneri yok';
@@ -5433,15 +5454,15 @@ function paceStatus(){
   var need=-rq.today,lo=pj.r0-pj.band,hi=pj.r0+pj.band;
   o.need=need;o.lo=lo;o.hi=hi;
   if(need>=lo-1e-9&&need<=hi+1e-9){o.type='ok';o.title='Yolunda, değişiklik yok';
-    o.msg='Gereken '+sgn2(-need)+' kg/hf, beklenen '+sgn2(-pj.r0)+' ±'+fx(pj.band,2)+' — gereken hız bandın içinde. Kalori de adım da aynı kalıyor.';}
+    o.msg='Hedefe zamanında varmak için '+kcalOpen(need)+' gerekiyor; kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor. Fark ölçüm payının içinde: kalori de adım da aynı kalıyor.';}
   else if(need>hi){
     var gapK=Math.round((need-pj.r0)*KCAL_PER_KG/7),stp=Math.max(1000,Math.round(gapK/KCAL_PER_1000_STEPS/1000)*1000);
     var sug=Math.round((pj.kcalT-gapK)/10)*10;
     o.type='slow';o.title='Yavaş — açık gerekiyor';o.gapK=gapK;o.steps=stp;o.sug=sug;o.delta=sug-pj.kcalT;
-    o.msg='Gereken '+sgn2(-need)+' kg/hf, beklenen '+sgn2(-pj.r0)+' ±'+fx(pj.band,2)+' — günde ~<b>'+gapK+' kcal</b> açık eksik. '+
+    o.msg='Hedefe zamanında varmak için '+kcalOpen(need)+' gerekiyor; kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor — <b>'+gapK+' kcal</b> eksik. '+
       'Önce adım: günlük <b>+'+ti(stp)+'</b> (1000 adım ≈ '+KCAL_PER_1000_STEPS+' kcal). Yetmezse kaloriyi <b>'+ti(sug)+'</b>’a çek.';}
   else{o.type='fast';o.title='Plandan hızlı';
-    o.msg='Beklenen '+sgn2(-pj.r0)+' ±'+fx(pj.band,2)+' kg/hf, gereken '+sgn2(-need)+' — hedefe plandan önce varırsın. Değişiklik gerekmiyor.'+
+    o.msg='Kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor, plan için '+kcalOpen(need)+' yeter — hedefe plandan önce varırsın. Değişiklik gerekmiyor.'+
       (pj.r0>RATE_MAX?' Bilgi: haftada '+RATE_MAX+' kg’ın üstü kas kaybı riskini artırır.':'');}
   return o;
 }
@@ -7565,7 +7586,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v115 · 21 Ara 2026';
+var APPVER='v116 · 25 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -8558,10 +8579,8 @@ function paceChart1(st){
 function paceChart2(st){
   var ws=weightSeries();if(ws.length<4)return '';
   var td=today(),rows=[];
-  for(var d=addD(ws[0].d,9);d<=td;d=addD(d,1)){
-    var s=slopeInfo(21,d);if(!s||s.band==null)continue;
-    var rq=reqInfo(d);rows.push({d:d,v:s.slope,b:s.band,n:s.n,req:rq?rq.today:null,v93:rq&&rq.v93});
-  }
+  cleanCurve().forEach(function(p){if(p.v==null)return;
+    var rq=reqInfo(p.d);rows.push({d:p.d,v:p.r,b:p.rb,req:rq?rq.today:null,v93:rq&&rq.v93});});
   if(rows.length<2)return '';
   var d0=rows[0].d,d1=td,span=Math.max(1,dayDiff(d0,d1)),W=340,H=230,PL=36,PR=12,TP=20,BT=24;
   var lo=0,hi=0;rows.forEach(function(r){lo=Math.min(lo,r.v-r.b,r.req||0);hi=Math.max(hi,r.v+r.b,r.req||0);});
@@ -8593,10 +8612,10 @@ function paceChart2(st){
   g+='<g id="ch-pc2" style="display:none"><line x1="0" x2="0" y1="'+TP+'" y2="'+(H-BT)+'" stroke="'+THC.c23+'" stroke-width="1.2" stroke-dasharray="3 3"/>'+
     '<circle cx="0" cy="0" r="6" fill="none" stroke="'+THC.c6+'" stroke-width="2"/></g>';
   CHP.pc2={W:W,H:H,pts:rows.map(function(r){return {x:X(r.d),y:Y(r.v),
-    tip:'<b>'+fdate(r.d)+'</b> · hız '+sgn2(r.v)+' ±'+fx(r.b,2)+' kg/hf ('+r.n+' tartı)'+
+    tip:'<b>'+fdate(r.d)+'</b> · hız '+sgn2(r.v)+' ±'+fx(r.b,2)+' kg/hf'+
       (r.req!=null?'<br><small>o gün gereken '+sgn2(r.req)+(r.v93?'':' (v93 öncesi yöntem)')+' · bant '+sgn2(r.v-r.b)+' … '+sgn2(r.v+r.b)+'</small>':'')};})};
-  return chWrap('pc2',g,W,H,'<b>Bugün '+sgn2(L.v)+' ±'+fx(L.b,2)+' kg/hf</b><br><small>her gün o güne kadarki 21 günün eğimi · parmağını gezdir</small>',
-    lgI(swLine(col),'21 günlük hız')+lgI(swBox(hexa(col,.22)),'%95 bant')+lgI(swLine(THC.c6,'5 4',1.8),'o gün gereken')+(rows.some(function(r){return r.v93;})?lgI(swDot(THC.c6,'d'),'gereken (v93 yöntemi)'):'')+
+  return chWrap('pc2',g,W,H,'<b>Bugün '+sgn2(L.v)+' ±'+fx(L.b,2)+' kg/hf</b><br><small>temiz trendin hızı · parmağını gezdir</small>',
+    lgI(swLine(col),'temiz trendin hızı')+lgI(swBox(hexa(col,.22)),'%95 bant')+lgI(swLine(THC.c6,'5 4',1.8),'o gün gereken')+(rows.some(function(r){return r.v93;})?lgI(swDot(THC.c6,'d'),'gereken (v93 yöntemi)'):'')+
     lgI(swLine(THC.c6,'1 3',1.2),'kalori hedefi değişti'));
 }
 
@@ -8631,12 +8650,12 @@ function paceTone(t){return t==='ok'?[C.green,'✓']:(t==='slow'?[C.amber,'↓']
 function paceRows(st){
   var si=st.si,rq=st.rq,pj=st.pj,o='';
   if(si){
-    o+='<div class="pqrow"><div class="pql">Hız (21 gün)</div><div class="pqv">'+sgn2(si.slope)+' <span>±'+fx(si.band,2)+' kg/hf</span></div>'+
-      '<div class="pqs">'+si.n+' tartı · R² '+fx(si.r2,2)+' · sapma ±'+fx(si.sd,2)+' kg</div>'+
+    o+='<div class="pqrow"><div class="pql">Hızın</div><div class="pqv">'+sgn2(si.slope)+' <span>±'+fx(si.band,2)+' kg/hf</span></div>'+
+      '<div class="pqs">'+rateSrc(si)+' · sapma ±'+fx(si.sd,2)+' kg</div>'+
       (st.hold?'<div class="pqwarn">⚠ Pencere planlı arayı kapsıyor, hız güvenilir değil ('+fdate(addD(st.hold.to,BRK_SETTLE))+'’e kadar).</div>':'')+
-      xp('hiz','Hız, son 21 günün tartılarına çizilen doğrunun eğimi: <b>'+sgn2(si.slope)+' kg/hf</b>. Günlük tartı ±'+fx(si.sd,2)+
+      xp('hiz','Hız, '+(si.clean?'temiz tartılara (alkol, tuz, karbonhidrat ve tartı koşulu gürültüsü olmayan günler)':'son 21 günün tartılarına')+' çizilen doğrunun eğimi: <b>'+sgn2(si.slope)+' kg/hf</b>. Günlük tartı ±'+fx(si.sd,2)+
         ' kg oynadığı için eğim de kesin değil; gerçek hız %95 olasılıkla <b>'+sgn2(si.slope-si.band)+' ile '+sgn2(si.slope+si.band)+'</b> arasında (bant ±'+fx(si.band,2)+'). '+
-        'Bu yüzden tek bir okuma (6 Eki’deki −0.34 gibi) karar için yetmez; karar aşağıdaki projeksiyona göre verilir.')+'</div>';
+        'Uygulamanın her yerinde aynı hız yazar. Öneri ise aşağıdaki projeksiyona göre verilir.')+'</div>';
   }
   if(rq&&!rq.done){
     o+='<div class="pqrow"><div class="pql">Gereken hız</div><div class="pqv">'+sgn2(rq.today)+' <span>bugün</span></div>'+
@@ -8648,19 +8667,19 @@ function paceRows(st){
   if(pj&&pj.ok){
     var eta=pj.eta?fdate(pj.eta.d):'ulaşılmıyor';
     o+='<div class="pqrow"><div class="pql">Projeksiyon (42 gün, '+ti(pj.kcalT)+' kcal)</div><div class="pqv">'+fx(pj.goal,0)+' kg ≈ '+eta+'</div>'+
-      '<div class="pqs">beklenen '+sgn2(-pj.r0)+' ±'+fx(pj.band,2)+' kg/hf · bant '+(pj.etaFast?fdate(pj.etaFast.d):'—')+' – '+(pj.etaSlow?fdate(pj.etaSlow.d):'ulaşılmıyor')+
+      '<div class="pqs">'+kcalOpen(pj.r0)+' · aralık '+(pj.etaFast?fdate(pj.etaFast.d):'—')+' – '+(pj.etaSlow?fdate(pj.etaSlow.d):'ulaşılmıyor')+
         ' · plan bitişi '+fdate(pj.planEnd)+'</div>'+
       '<div class="pqs">bakım ≈ <b>'+ti(pj.mToday)+' kcal</b> (bugünkü kiloya düzeltilmiş) · '+pj.logged+'/'+pj.days+' gün kalori'+(pj.cut?' · pencere planlı aradan sonra başlıyor':'')+'</div>'+
-      xp('prj','Son 42 günün ('+fdate(pj.from)+'–'+fdate(pj.end)+') kalori ve tartı verisinden bakım hesaplanır: ortalama alım '+ti(pj.avg)+' + |hız| '+fx(Math.abs(pj.si.slope),2)+
-        '×1100 ≈ <b>'+ti(pj.mPen)+' kcal</b>. Bu, pencerenin ortasındaki kiloya ('+fx(pj.mid,1)+') ait; bugünkü kiloya ('+fx(pj.tNow,1)+') göre '+fx(pj.k,0)+'×'+fx(pj.mid-pj.tNow,1)+
-        ' kcal düzeltilir: <b>≈ '+ti(pj.mToday)+'</b>. Mevcut kalori hedefiyle ('+ti(pj.kcalT)+') beklenen hız '+sgn2(-pj.r0)+' ±'+fx(pj.band,2)+' kg/hf; '+
+      xp('prj','Son 42 günün ('+fdate(pj.from)+'–'+fdate(pj.end)+') kalori ve tartı verisinden bakım hesaplanır: ortalama alım '+ti(pj.avg)+' kcal ve bu sürede '+(pj.si.slope>0?'alınan':'verilen')+' kilonun karşılığı '+(pj.si.slope>0?'−':'+')+ti(Math.round(Math.abs(pj.si.slope)*KCAL_PER_KG/7))+
+        ' kcal ≈ <b>'+ti(pj.mPen)+' kcal</b>. Bu, pencerenin ortasındaki kiloya ('+fx(pj.mid,1)+') ait; bugünkü kiloya ('+fx(pj.tNow,1)+') göre '+fx(pj.k,0)+'×'+fx(pj.mid-pj.tNow,1)+
+        ' kcal düzeltilir: <b>≈ '+ti(pj.mToday)+'</b>. Mevcut kalori hedefiyle ('+ti(pj.kcalT)+') '+kcalOpen(pj.r0)+' oluşur; '+
         'varış tarihi ve öneri buradan çıkar. Planlı ara günlerinde kayıp 0 sayılır.')+'</div>';
   }
   return o;
 }
 function paceCard(desk){
   var st=paceStatus();
-  var head='<div class="shead"><div><div class="stitle">Hız ve Hedef</div><div class="ssub">21 gün hız · 42 gün projeksiyon</div></div></div>';
+  var head='<div class="shead"><div><div class="stitle">Hız ve Hedef</div><div class="ssub">temiz trend · 42 gün projeksiyon</div></div></div>';
   if(!st)return '<div class="scard static dom dom-nut">'+head+'<div class="sempty">Kilo kaydı birikince dolacak</div></div>';
   var tn=paceTone(st.type);
   var o='<div class="pqstat" style="background:'+hexa(tn[0],.13)+';color:'+tn[0]+'"><b>'+tn[1]+' '+esc(st.title||'')+'</b><span>'+st.msg+'</span></div>'+projFixHTML(st.pj)+paceRows(st);
@@ -8668,7 +8687,7 @@ function paceCard(desk){
     o+='<button class="mbtn dark" data-a="usetdee" data-v="'+st.sug+'" style="margin-top:6px">Adım yetmezse: kalori hedefini '+ti(st.sug)+' yap ('+(st.delta>0?'+':'')+ti(st.delta)+')</button>';
   if(desk)o+='<div class="pdesk"><div>'+paceChart1(st)+'</div><div>'+paceChart2(st)+'</div></div>';
   else o+='<button class="mbtn" data-a="dopen" data-kind="pace" data-key="" style="margin-top:8px">Grafikler: kilo projeksiyonu ve hız geçmişi ›</button>';
-  return desk?'<div class="card dom dom-nut"><div class="hd"><h2>Hız ve Hedef</h2><span class="meta">21 gün hız · 42 gün projeksiyon</span></div><div class="pad pacep">'+o+'</div></div>'
+  return desk?'<div class="card dom dom-nut"><div class="hd"><h2>Hız ve Hedef</h2><span class="meta">temiz trend · 42 gün projeksiyon</span></div><div class="pad pacep">'+o+'</div></div>'
     :'<div class="scard static dom dom-nut pacep">'+head+o+'</div>';
 }
 function paceDetail(){
@@ -8677,11 +8696,11 @@ function paceDetail(){
   return '<div class="pqstat" style="background:'+hexa(tn[0],.13)+';color:'+tn[0]+';margin-bottom:12px"><b>'+tn[1]+' '+esc(st.title||'')+'</b><span>'+st.msg+'</span></div>'+
     '<div class="dxh">KİLO VE PROJEKSİYON</div>'+paceChart1(st)+
     (st.pj&&st.pj.ok?xp('prj2','Kalın çizgi trend kilo, noktalar tartılar. Bugünden sonrası projeksiyon: son '+st.pj.days+' günden hesaplanan bakım ve her gün kalori hedefini yiyeceğin varsayımı; kilo düştükçe kilo başına günde '+
-      fx(kDecay(),0)+' kcal azalır; bu yüzden eğri düz değil, yavaşlayarak iner. Soluk alan beklenen hızın %95 bandı ('+sgn2(-st.pj.r0)+' ±'+fx(st.pj.band,2)+
-      '). Taralı alanlar planlı aralar — orada kayıp 0 sayıldığı için eğri düz gider.'):'')+
+      fx(kDecay(),0)+' kcal azalır; bu yüzden eğri düz değil, yavaşlayarak iner. Soluk alan projeksiyonun %95 bandı'+
+      '. Taralı alanlar planlı aralar — orada kayıp 0 sayıldığı için eğri düz gider.'):'')+
     '<div class="dxh" style="margin-top:18px">HIZ GEÇMİŞİ</div>'+paceChart2(st)+
-    xp('hg','Her gün, o güne kadarki son 21 günün tartılarından hesaplanan hız ve %95 bandı. Kesikli çizgi o gün gereken hız. '+
-      'Bant genişken (az tartı, büyük dalgalanma) tek bir okuma kolayca 0.2 kg/hf oynar: 6 Eki’deki −0.34 bandın içinde kalan bir okumaydı. '+
+    xp('hg','Temiz trendin o günkü hızı ve %95 bandı; Takvim → Kilo’daki hız grafiğiyle aynı veri. Kesikli çizgi o gün gereken hız. '+
+      'Son iki hafta yeni tartılar geldikçe biraz oynar. '+
       '16 Eki’den önceki “gereken” değerleri o gün geçerli olan yöntemle (bakım düşüşü ve ara hesaba katılmadan) çizildi; geçmiş değerlendirmeler geriye dönük değişmesin diye.')+
     '<div class="dxh" style="margin-top:18px">AYRINTI</div>'+paceRows(st)+
     (brkList().length?'<div class="dxh" style="margin-top:14px">PLANLI ARALAR</div><div class="dxt">'+brkList().map(function(b){return brkLabel(b,true);}).join('<br>')+
@@ -9136,7 +9155,7 @@ function gymSum(){
     ['Trend kilo',(tn==null?(lw==null?'—':lw.toFixed(1)):tn.toFixed(1)),'kg',C.blue],
     ['Hedefe kalan',(remT==null?'—':(remT<=0?'0':remT.toFixed(1))),'kg',''+THC.c51+''],
     ['Bu hafta',tam+'/'+(plan||5),'antrenman',C.green],
-    ['Hız',(function(){var q=slopeInfo(21);return q?sgn2(q.slope):'—';})(),'kg/hf · 21 gün',C.orange]
+    ['Hız',(function(){var q=rateInfo();return q?sgn2(q.slope):'—';})(),'kg/hf · '+(cleanFit()?'temiz trend':'21 gün'),C.orange]
   ];
 
   /* Hareket ilerleme listesi — hareket başına DEĞİL, hareket+plan günü başına.
@@ -9455,7 +9474,7 @@ function detailLayer(){
     }
   }
   else if(dOpen.kind==='kgday'){var kd2=dOpen.key;title=GUNU[pd(kd2).getDay()]+', '+fdate(kd2);sub='tartı ve gürültü';body=kgDayBody(kd2);}
-  else if(dOpen.kind==='pace'){title='Hız ve Hedef';sub='21 gün hız · 42 gün projeksiyon';body=paceDetail();}
+  else if(dOpen.kind==='pace'){title='Hız ve Hedef';sub='temiz trend · 42 gün projeksiyon';body=paceDetail();}
   else if(dOpen.kind==='mbig'){
     var mkB=dOpen.key||'w',mmB=measMeta(mkB)||['w','Kilo','kg',C.blue];
     title=(mkB==='w'?'Kilo':(mkB==='slt'?'Uyku':(mkB==='b'?'Bel çevresi':mmB[1])))+' · gün gün';
@@ -9526,11 +9545,10 @@ function detailLayer(){
           return '<div><div class="l">'+x[0]+'</div>'+
             '<div class="v" style="color:'+x[4]+'">'+x[1]+'<span>'+x[2]+'</span></div>'+
             '<div class="s">'+esc(x[3])+'</div></div>';}).join('')+'</div>'+
-        (isW&&slopeInfo()!=null
-          ?(function(){var q=slopeInfo(),hb=brkRecent(today());
+        (isW&&rateInfo()!=null
+          ?(function(){var q=rateInfo(),hb=brkRecent(today());
             return '<div class="tdmsg" style="background:'+hexa(C.blue,.1)+';color:'+C.blue+';margin-bottom:12px">'+
-            'Hız (21 gün): <b>'+sgn2(q.slope)+' ±'+fx(q.band,2)+' kg/hf</b> — ham tartılara uygulanmış regresyon ('+q.n+' tartı / '+q.span+' gün'+
-            (q.gaps?', '+q.gaps+' gün boşluk denkleme girmedi':'')+'). Bant, tek bir okumanın ne kadar oynayabileceğini gösterir.'+
+            'Hızın: <b>'+sgn2(q.slope)+' ±'+fx(q.band,2)+' kg/hf</b> — '+rateSrc(q)+'. ± gerçek hızın oynayabileceği aralık.'+
             (hb?'<br><b>⚠ Pencere planlı arayı kapsıyor, hız güvenilir değil.</b>':'')+'</div>';})()
           :'')+
         (function(){
@@ -10030,8 +10048,9 @@ function kgSpeedChart(){
       'Bant, o hızın ne kadar kesin olduğunu gösterir: bant sıfırın üstündeyse o tarihte kesin kilo veriyordun.');
 }
 /* Hafta hafta: temiz tartıların ham ortalaması (yumuşatılmamış) ve temiz trendin hafta sonundaki değeri */
-function kgWeeks(){
-  var ws=weightSeries(),nz=noiseMap(),cc=cleanCurve(),td=today();if(!ws.length||!cc.length)return '';
+/* hafta satırları — hem Takvim tablosu hem Yolculuk şeridi okur (v116) */
+function cleanWeeks(){
+  var ws=weightSeries(),nz=noiseMap(),cc=cleanCurve(),td=today();if(!ws.length||!cc.length)return [];
   var cm={};cc.forEach(function(p){cm[p.d]=p.v;});
   var m0=monday(ws[0].d),rows=[],prevT=null;
   for(var m=m0;m<=td;m=addD(m,7)){
@@ -10043,6 +10062,10 @@ function kgWeeks(){
     rows.push({m:m<ws[0].d?ws[0].d:m,e:e,wk:weekIdx(m),n:all.length,k:cl.length,avg:avg,te:te,ch:(te!=null&&ts!=null)?te-ts:null,part:e<addD(m,6)||m<ws[0].d});
     if(te!=null)prevT=te;
   }
+  return rows;
+}
+function kgWeeks(){
+  var rows=cleanWeeks();if(!rows.length)return '';
   var mxa=0.05;rows.forEach(function(r){if(r.ch!=null)mxa=Math.max(mxa,Math.abs(r.ch));});
   return '<div class="cwrap kgwk"><div class="kgct" style="margin-top:2px">Hafta hafta</div>'+
     '<div class="kgwr kgwh"><span>Hf</span><span>Tarih</span><span>Temiz ort.</span><span>Trend</span><span>Değişim</span></div>'+
@@ -10508,7 +10531,7 @@ function motJourney(){
   if(b0==null||g0==null||tn==null||!(b0>g0))return null;
   var span=b0-g0,lost=b0-tn,pW=Math.max(0,Math.min(1,lost/span));
   var totD=S.weeks*7,elD=Math.max(0,Math.min(totD,progDay(today())-1)),pT=elD/totD;
-  var si=slopeInfo(21),act=si?si.slope:null,req=reqSlope();
+  var si=rateInfo(),act=si?si.slope:null,req=reqSlope();
   var end=addD(S.startDate,totD-1),proj=null,lead=null,pjJ=projInfo(today());
   /* v93: varış tarihi tek kaynaktan — 42 günlük projeksiyon (bakım düşüşü + planlı aralar) */
   if(pjJ&&pjJ.ok&&pjJ.eta&&tn>g0){proj=pjJ.eta.d;lead=dayDiff(proj,end)/7;}
@@ -10551,42 +10574,20 @@ function motTrack(j){
   g+='<text x="'+lx.toFixed(1)+'" y="'+(Y-13)+'" text-anchor="middle" font-family="Karla" font-size="11" font-weight="800" fill="'+col+'">'+fx(j.tn,1)+'</text>';
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+fx(j.b0,1)+' kg’dan '+fx(j.g0,0)+' kg’a, şu an '+fx(j.tn,1)+' kg">'+g+'</svg>';
 }
-/* ============ v78 · HAFTALIK KAYIP ============
-   "Hız" son 21 günün eğimi — her tartıyla yeniden hesaplanır, 450 / 480 / 500 g
-   diye her gün biraz oynar (bir günlük su dalgalanması eğimi ~50 g/hf iter).
-   Bu satır onun yanına KESİNLEŞMİŞ rakamı koyar: haftanın (Pzt–Paz) ortalama
-   tartısı − bir önceki haftanın ortalaması. Hafta bitince bir daha değişmez.
-   Ortalama, tek tartıya göre dalgalanmayı söndürür; iki haftada da en az 2
-   tartı yoksa o hafta "—". İçinde bulunulan hafta "sürüyor" diye ayrı durur;
-   onda tek tartı da yeter (ara değer, hafta bitince kesinleşir). */
-function motWeekly(){
-  var by={};
-  weightSeries().forEach(function(p){var m=monday(p.d);(by[m]=by[m]||[]).push(p.v);});
-  function avg(m,min){var a=by[m];return (a&&a.length>=(min||2))?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
-  var mNow=monday(today()),out=[];
-  for(var i=5;i>=0;i--){
-    var m=addD(mNow,-7*i),a=avg(m,i===0?1:2),b=avg(addD(m,-7));
-    out.push({m:m,wk:weekIdx(m),now:i===0,d:(a!=null&&b!=null)?a-b:null});
-  }
-  var done=out.filter(function(x){return !x.now&&x.d!=null;}).slice(-4);
-  var mean=done.length?done.reduce(function(x,y){return x+y.d;},0)/done.length:null;
-  return {weeks:out,mean:mean,n:done.length};
-}
+/* ============ v78 · HAFTALIK KAYIP (v116: temiz trendden) ============
+   Biten son 6 haftada temiz trend kaç kilo değişti: Takvim → Kilo → "Hafta hafta" tablosunun
+   Değişim sütunuyla aynı satırlar (cleanWeeks). Önceden ham haftalık ortalamaların farkıydı ve
+   yarım haftayı da yazıyordu (−1.06 "sürüyor"); "Hızın" ile çelişiyordu. */
 function motWeeklyHTML(req){
-  var w=motWeekly();
-  if(!w.weeks.some(function(x){return x.d!=null;}))return '';
+  var w=cleanWeeks().filter(function(r){return !r.part;}).slice(-6);
+  if(!w.some(function(x){return x.ch!=null;}))return '';
   function col(d){
     if(d==null)return 'var(--ink4)';
     if(d>0.05)return C.orange;
     return (req!=null&&-d>=Math.abs(req)-0.05)?C.green:C.amber;}
-  return '<div class="mjwk"><div class="mjwkh"><b>Haftalık</b><span>ortalama kilonun değişimi</span></div>'+
-    '<div class="mjwkrow">'+w.weeks.map(function(x){
-      return '<div'+(x.now?' class="now"':'')+'><i>'+(x.now?'bu hf':'Hf '+wkLabel(x.wk))+'</i>'+
-        '<b style="color:'+col(x.d)+'">'+(x.d==null?'—':(x.d>0?'+':'−')+fx(Math.abs(x.d),2))+'</b>'+
-        (x.now?'<em>sürüyor</em>':'')+'</div>';}).join('')+'</div>'+
-    (w.mean!=null?'<div class="mjwkf">Son '+w.n+' haftanın ortalaması <b style="color:'+col(w.mean)+'">'+
-      (w.mean>0?'+':'−')+fx(Math.abs(w.mean),2)+' kg/hf</b>'+
-      (req!=null?' · gereken −'+fx(Math.abs(req),2):'')+'</div>':'')+
+  return '<div class="mjwk"><div class="mjwkh"><b>Hafta hafta</b><span>temiz trendin değişimi, kg</span></div>'+
+    '<div class="mjwkrow" style="grid-template-columns:repeat('+w.length+',minmax(0,1fr))">'+w.map(function(x){
+      return '<div><i>Hf '+wkLabel(x.wk)+'</i><b style="color:'+col(x.ch)+'">'+(x.ch==null?'—':sg2(x.ch))+'</b></div>';}).join('')+'</div>'+
   '</div>';
 }
 /* ============ v87 · HAFTALIK ÖZET KARTI ============
@@ -10779,20 +10780,20 @@ function motJourneyCard(){
   if(j.act!=null&&j.req!=null){
     var stJ=paceStatus(),ok=!!(stJ&&(stJ.type==='ok'||stJ.type==='fast'||stJ.type==='goal'));   /* v93: renk durum motorundan */
     pace='<div class="mjpace">'+
-      '<div><i>Hızın</i><b style="color:'+(ok?C.green:C.orange)+'">'+fx(j.act,2)+'<span>kg/hf</span></b></div>'+
-      '<div><i>Gereken</i><b>'+fx(j.req,2)+'<span>kg/hf</span></b></div>'+
+      '<div><i>Hızın</i><b style="color:'+(ok?C.green:C.orange)+'">'+sgn2(j.act)+'<span>kg/hf</span></b></div>'+
+      '<div><i>Gereken</i><b>'+sgn2(j.req)+'<span>kg/hf</span></b></div>'+
       '<div><i>Projeksiyon '+fx(j.g0,0)+' kg</i><b>'+(j.proj?fshort(j.proj):'—')+'</b></div>'+
     '</div>';
   }
-  var note='';
+  var note=j.si?'<b>Hızın</b>: '+rateSrc(j.si)+', gerçek değer '+sgn2(j.si.slope-j.si.band)+' ile '+sgn2(j.si.slope+j.si.band)+' arasında. ':'';
   if(j.proj&&j.lead!=null){
     var pe=fshort(addD(j.end,1));
-    note=j.lead>=1
-      ?'Plan bitişi '+pe+' — bu hızda yaklaşık <b>'+Math.round(j.lead)+' hafta</b> tampon var. '
+    note+=j.lead>=1
+      ?'Plan bitişi '+pe+' — projeksiyona göre yaklaşık <b>'+Math.round(j.lead)+' hafta</b> tampon var. '
       :(j.lead>-1?'Plan bitişi '+pe+' — tam takvimde (±1 hafta). ':'Plan bitişi '+pe+' — projeksiyon '+Math.round(-j.lead)+' hafta sonra. ');
     note+=(j.pj&&j.pj.ok&&j.pj.eta&&j.proj===j.pj.eta.d)
       ?projWhy(j.pj)+' Her tartıyla yeniden hesaplanır.'
-      :'Tahmin son 21 günün tartı hızından (kalori verisi yetmedi). Her tartıyla yeniden hesaplanır.';
+      :'Tahmin bugünkü hızından (kalori verisi yetmedi). Her tartıyla yeniden hesaplanır.';
   }
   var fixH=projFixHTML(j.pj);
   var passed=j.stones.filter(function(s){return s.d;});
@@ -10846,7 +10847,7 @@ function motForecast(){
 }
 function motCalCard(){
   var head='<div class="shead"><div><div class="stitle">Kilo Takvimi</div>'+
-    '<div class="ssub">bu hızla beklenen trend kilo · gün gün</div></div></div>';
+    '<div class="ssub">kalori hedefinle beklenen trend kilo · gün gün</div></div></div>';
   var f=motForecast();
   if(!f)return '<div class="scard static dom dom-bod mcal">'+head+
     '<div class="sempty">Hız hesaplanınca dolacak — en az 10 günlük tartı gerekiyor</div></div>';
@@ -10893,10 +10894,10 @@ function motCalCard(){
     g+='<div class="ncalrow'+(w===0?' now':'')+'"><span class="nwk">'+(wn>0&&wn<=S.weeks?wkLabel(wn):'')+'</span>'+cells+'</div>';
   }
   var note=(f.own==='proj'
-      ?'Projeksiyon: son '+((projInfo(today())||{}).days||PROJ_WIN)+' günün kalorisi ve tartısından, her gün kalori hedefini yiyeceğin varsayımıyla beklenen hız <b>'+sgn2(f.rate)+' kg/hf</b>; kilo düştükçe yavaşlar, planlı ara günlerinde kayıp 0. '+
+      ?'Projeksiyon: son '+((projInfo(today())||{}).days||PROJ_WIN)+' günün kalorisi ve tartısından, her gün kalori hedefini yersen <b>'+kcalOpen(-f.rate)+'</b>; kilo düştükçe açık küçülür, planlı ara günlerinde kayıp 0. '+
         (f.gd<=f.to?'<b>'+fx(j.g0,0)+' kg</b> → <b>'+flong(f.gd)+'</b>. ':'')+'Geçmiş günlerde tartın, bugünden sonra beklenen trend kilo yazar; her tartıyla yeniden hesaplanır.'
       :f.own
-      ?'Hız: son 21 günün eğimi <b>'+fx(f.rate,2)+' kg/hf</b>. '
+      ?'Hızın: <b>'+sgn2(f.rate)+' kg/hf</b>. '
       :'<b style="color:'+C.amber+'">Kendi hızın henüz ölçülemedi</b> — programın gereken hızı (<b>'+fx(f.rate,2)+' kg/hf</b>) kullanıldı. ')+
     (f.own==='proj'?'':(f.gd<=f.to?'Bu hızla <b>'+fx(j.g0,0)+' kg</b> → <b>'+flong(f.gd)+'</b>. ':'')+
     'Geçmiş günlerde tartın, bugünden sonra beklenen trend kilo yazar. Doğrusal tahmin: kesim ilerledikçe hız '+
@@ -11226,10 +11227,9 @@ function report(){
   o+='\n';
   /* v93 — başlık: hız ±bant, gereken hız (bugün/ortalama/sonda), 42 günlük projeksiyon ve durum,
      bakım ve planlı aralar. Hepsi paceStatus'tan: kartla rapor aynı sayıyı söyler. */
-  var stR=paceStatus(),siR=slopeInfo(),tnR=trendNow();
-  if(tnR!=null)o+='Trend kilo: '+fx(tnR,1)+' kg'+(siR?' · hız (21 gün) '+sgn2(siR.slope)+' ±'+fx(siR.band,2)+' kg/hf'+
-    (siR.r2!=null?' · R²='+fx(siR.r2,2):'')+(siR.sd!=null?' · sapma ±'+fx(siR.sd,2)+' kg':''):'')+'\n';
-  if(siR&&siR.gaps)o+='  (hız: '+siR.n+' tartı / '+siR.span+' gün; '+siR.gaps+' gün tartı yok, denkleme girmedi)\n';
+  var stR=paceStatus(),siR=rateInfo(),tnR=trendNow();
+  if(tnR!=null)o+='Trend kilo: '+fx(tnR,1)+' kg'+(siR?' · hız '+sgn2(siR.slope)+' ±'+fx(siR.band,2)+' kg/hf'+
+    (siR.r2!=null?' · R²='+fx(siR.r2,2):'')+(siR.sd!=null?' · sapma ±'+fx(siR.sd,2)+' kg':'')+' · '+rateSrc(siR):'')+'\n';
   if(stR&&stR.hold)o+='  UYARI: Pencere planlı arayı kapsıyor, hız güvenilir değil — '+fdate(addD(stR.hold.to,BRK_SETTLE))+'’e kadar öneri yok.\n';
   var rqR=stR&&stR.rq;
   if(rqR&&rqR.done)o+='Gereken hız: hedefe ulaşıldı\n';
@@ -11243,8 +11243,8 @@ function report(){
       ' (bant '+(pjR.etaFast?fdate(pjR.etaFast.d):'—')+' – '+(pjR.etaSlow?fdate(pjR.etaSlow.d):'ulaşılmıyor')+') · plan bitişi '+fdate(pjR.planEnd)+
       ' → Durum: '+dsR+'\n';
     o+='Bakım (TÜRETİLMİŞ, 42 gün): ≈ '+Math.round(pjR.mToday)+' kcal (bugünkü kiloya düzeltilmiş)\n';
-    o+='  ('+fdate(pjR.from)+' – '+fdate(pjR.end)+': ortalama alım '+Math.round(pjR.avg)+' kcal, '+pjR.logged+'/'+pjR.days+' gün kayıtlı · hız '+
-      sgn2(pjR.si.slope)+' ±'+fx(pjR.band,2)+' · pencere bakımı '+Math.round(pjR.mPen)+' kcal @ '+fx(pjR.mid,1)+' kg · beklenen '+sgn2(-pjR.r0)+' kg/hf'+
+    o+='  ('+fdate(pjR.from)+' – '+fdate(pjR.end)+': ortalama alım '+Math.round(pjR.avg)+' kcal, '+pjR.logged+'/'+pjR.days+' gün kayıtlı · bu pencerenin ham tartı eğimi '+
+      sgn2(pjR.si.slope)+' ±'+fx(pjR.band,2)+' · pencere bakımı '+Math.round(pjR.mPen)+' kcal @ '+fx(pjR.mid,1)+' kg · kalori hedefi yenirse '+kcalOpen(pjR.r0)+
       (pjR.cut?' · pencere planlı aradan sonra başlıyor':'')+')\n';
   }else if(stR)o+='Projeksiyon: '+stR.msg+'\n';
   var blR=brkList();
