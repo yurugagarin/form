@@ -3075,6 +3075,12 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-26',
+  t:'Haftalık puan adil (v117)',
+  y:['Haftalık özet, bitmemiş bugünü bitmiş gün gibi sayıyordu: sabah henüz girilmemiş kalori, adım ve kreatin 0 yazılıp puanı düşürüyordu. Artık bugünün eksikleri gün bitene kadar puandan düşmüyor.',
+     'Kalori ve adımda haftanın ortalaması hedefteyse tam puan; tek bir düşük gün kırmıyor.',
+     'Hızlı kilo kaybı, güç korunuyorsa puan kırmıyor. Güç %1’den fazla düşerse ya da haftada 1.5 kg aşılırsa puan yine 75’e iniyor.',
+     'Kalori, adım ve kilo kuralları 21 Ara haftasından itibaren geçerli; önceki haftaların puanı değişmedi.']},
  {d:'2026-12-25',
   t:'Her yerde tek hız (v116)',
   y:['Yolculuk, Özet, Takvim ve rapor kilo verme hızını ayrı ayrı yöntemlerle hesaplıyordu; aynı ekranda beş farklı sayı görünüyordu. Artık “Hızın” her yerde aynı: Takvim → Kilo’daki temiz trendin hızı (alkol, tuz, karbonhidrat ve tartı koşulu gürültüsü olmayan tartılar, son 28 gün).',
@@ -7586,7 +7592,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v116 · 25 Ara 2026';
+var APPVER='v117 · 26 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -10602,7 +10608,26 @@ function motWeeklyHTML(req){
      uyku   → gece + gündüz ortalaması, 7.5 saat = 100, 5 saat = 0
    Haftanın puanı ağırlıklı ortalama: antrenman 30 · beslenme 25 · kilo 20 ·
    adım 10 · uyku 10 · düzen (tartı + kreatin) 5. Verisi olmayan kategori dışarıda
-   kalır, ağırlıklar yeniden dağıtılır. */
+   kalır, ağırlıklar yeniden dağıtılır.
+   v117 — üç haksız kırpma kalktı:
+   · BUGÜN BİTMEDİ: sabah 10'da henüz girilmemiş kalori/adım/kreatin 0 sayılıyordu (5 tam gün →
+     adım 83, düzen 93). Bugünün girilmemiş ya da hedefe henüz varmamış kalemi puana ve
+     ortalamaya girmez; ertesi güne kadar girilmezse eksik sayılır.
+   · KALORİ VE ADIM HAFTALIK ORTALAMAYLA da ölçülür, yüksek olan geçerli: ortalama 1.812/1.850
+     iken tek bir düşük gün puan kırmasın. Girilmeyen geçmiş gün yine eksiktir.
+   · HIZLI KAYIP yalnız güç düşüyorsa (−%1'den fazla) ya da haftada 1.5 kg'ı aşıyorsa 75'e iner;
+     güç korunuyorsa kaybın kastan geldiğine dair işaret yok.
+   Son iki kural WSC_FROM haftasından itibaren geçerli: eski haftaların puanı değişmez. */
+var WSC_FROM='2026-12-21',LOSS_HARD=1.5;
+function wsPending(d,k,st){                /* k: dayScore kalemi */
+  if(d!==today())return false;
+  if(st===0)return true;
+  var r=D(d),T=TG(d);
+  if(k==='kcal')return r.kcal!=null&&r.kcal<T.kcal*.92;
+  if(k==='prot')return r.p!=null&&r.p<T.protein*.97;
+  if(k==='step')return r.st!=null&&r.st<T.steps*.97;
+  return false;
+}
 function wkAvgW(mon,min){
   var a=[];for(var i=0;i<7;i++){var v=D(addD(mon,i)).w;if(v!=null)a.push(v);}
   return a.length>=(min||2)?{v:a.reduce(function(x,y){return x+y;},0)/a.length,n:a.length}:null;
@@ -10626,20 +10651,34 @@ function weekSummary(mon,wlRows){
   for(var i=0;i<7;i++){var d=addD(mon,i);if(d<=td&&(!S.startDate||d>=S.startDate))days.push(d);}
   if(!days.length)return null;
   /* dayScore kalemleri */
-  var agg={};
+  var agg={},v117=mon>=WSC_FROM,pend=0;
   days.forEach(function(d){var sc=dayScore(d);if(!sc)return;
-    sc.items.forEach(function(it){var a=agg[it.k]=agg[it.k]||{p:0,m:0};a.p+=it.p;a.m+=it.max;});});
+    sc.items.forEach(function(it){if(wsPending(d,it.k,it.st)){pend++;return;}var a=agg[it.k]=agg[it.k]||{p:0,m:0};a.p+=it.p;a.m+=it.max;});});
+  /* haftalık ortalama hedefteyse, veri girilen günlerin payı kadar tam puan */
+  function byAvg(k,f,tk,fr){
+    var v=0,t=0,n=0,m=0;
+    days.forEach(function(d){var sc=dayScore(d);if(!sc)return;
+      var x=D(d)[f],it=sc.items.filter(function(i){return i.k===k;})[0];
+      if(!it||wsPending(d,k,it.st))return;m++;
+      if(x!=null){v+=x;t+=TG(d)[tk];n++;}});
+    if(agg[k]&&n&&t>0)agg[k].p=Math.max(agg[k].p,agg[k].m*(n/m)*fr(v/t));
+  }
+  if(v117){
+    byAvg('kcal','kcal','kcal',function(q){return q>=.92&&q<=1.08?1:(q>=.85&&q<=1.15?.6:.3);});
+    byAvg('step','st','steps',function(q){return Math.min(1,q);});
+  }
   function pct(ks){var p=0,m=0;ks.forEach(function(k){if(agg[k]){p+=agg[k].p;m+=agg[k].m;}});
     return m?Math.round(p/m*100):null;}
   var cats={trn:pct(['trn']),bes:pct(['kcal','prot']),step:pct(['step']),duz:pct(['weigh','krea'])};
+  var wk=weekIdx(mon),wl=null;(wlRows||weekLoad()).forEach(function(r){if(r.wk===wk)wl=r;});
   /* kilo */
   var wEnd=addD(mon,6)>td?td:addD(mon,6);
   var wNow=wkAvgW(mon,1),wPrev=wkAvgW(addD(mon,-7),2),req=reqSlopeAt(wEnd),dW=null;   /* v90: o haftanın hedefiyle */
   if(wNow&&wPrev)dW=wNow.v-wPrev.v;
   if(dW!=null&&req!=null&&req<0){
-    var loss=-dW,need=-req,ks;
+    var loss=-dW,need=-req,ks,strOk=v117&&wl&&wl.chg!=null&&wl.chg>=-1&&loss<=LOSS_HARD;
     if(loss<=0)ks=Math.max(0,Math.round(30+loss*60));          /* arttıysa düşük */
-    else if(loss>RATE_MAX+0.1)ks=75;                             /* fazla hızlı */
+    else if(loss>RATE_MAX+0.1&&!strOk)ks=75;                             /* fazla hızlı */
     else ks=Math.min(100,Math.round(loss/(need*0.9)*100));
     cats.kilo=ks;
   }else cats.kilo=null;
@@ -10651,7 +10690,6 @@ function weekSummary(mon,wlRows){
   Object.keys(W).forEach(function(k){if(cats[k]!=null){tw+=W[k];tp+=W[k]*cats[k];}});
   var total=tw?Math.round(tp/tw):null;
   /* güç */
-  var wk=weekIdx(mon),wl=null;(wlRows||weekLoad()).forEach(function(r){if(r.wk===wk)wl=r;});
   var ups=[],prs=[],seen={};
   days.forEach(function(d){
     var dt=dtOf(d);if(ORDER.indexOf(dt)<0)return;
@@ -10663,7 +10701,8 @@ function weekSummary(mon,wlRows){
     });
   });
   /* beslenme ve adım ayrıntısı */
-  function col(k){return days.map(function(d){return D(d)[k];}).filter(function(v){return v!=null;});}
+  var PK={kcal:'kcal',p:'prot',st:'step'};
+  function col(k){return days.map(function(d){return wsPending(d,PK[k],1)?null:D(d)[k];}).filter(function(v){return v!=null;});}
   function avg(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
   /* v90: "hedefte gün" her günün kendi hedefiyle */
   function hits(k,tk,lo,hi){return days.filter(function(d){var v=D(d)[k],t=TG(d)[tk];
@@ -10677,7 +10716,7 @@ function weekSummary(mon,wlRows){
     step:{avg:avg(st),hit:hits('st','steps',.97),n:st.length},
     T:TG(wEnd),
     sleep:{avg:slAvg,n:sl.length},
-    done:days.length===7};
+    pend:pend,done:days.length===7};
 }
 function wsumHTML(mon,fin){
   var w=weekSummary(mon);
@@ -10740,7 +10779,9 @@ function wsumHTML(mon,fin){
     (addD(mon,7)<=today()?'<button class="mbtn" data-a="dopen" data-kind="wsum" data-key="'+addD(mon,7)+'">Sonraki hafta ›</button>':'')+
   '</div>'+
   '<div class="mhint2" style="margin-top:8px">Puan: antrenman 30 · beslenme 25 · kilo 20 · adım 10 · uyku 10 · düzen 5. '+
-    'Antrenman, beslenme, adım ve düzen günlük puanın kalemlerinden; kilo gereken hıza göre; uyku 7.5 saat = 100.</div>';
+    'Antrenman, beslenme, adım ve düzen günlük puanın kalemlerinden; kilo gereken hıza göre; uyku 7.5 saat = 100.'+
+    (mon>=WSC_FROM?' Kalori ve adımda haftanın ortalaması hedefteyse tam puan. Hızlı kilo kaybı, güç korunuyorsa puan kırmaz.':'')+
+    (w.pend?' Bugün bitmedi: henüz girilmeyen ya da tamamlanmayan kalemler puandan düşmüyor.':'')+'</div>';
   return o;
 }
 /* v88 — HAFTALIK ÖZETLER LİSTESİ (Motivasyon'un en üstü). Kart yalnız pazar
