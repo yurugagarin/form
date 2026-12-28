@@ -3075,6 +3075,9 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-28',
+  t:'Bu haftanın kaybı geri geldi (v118)',
+  y:['Yolculuk kartındaki Hafta hafta şeridinde yine “bu hf” kutusu var: hafta başından bugüne temiz trend kaç kilo değişti ve haftanın kaçıncı günündesin. Her gün güncelleniyor, hafta bitince kesinleşip sıraya giriyor.']},
  {d:'2026-12-26',
   t:'Haftalık puan adil (v117)',
   y:['Haftalık özet, bitmemiş bugünü bitmiş gün gibi sayıyordu: sabah henüz girilmemiş kalori, adım ve kreatin 0 yazılıp puanı düşürüyordu. Artık bugünün eksikleri gün bitene kadar puandan düşmüyor.',
@@ -7592,7 +7595,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v117 · 26 Ara 2026';
+var APPVER='v118 · 28 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -10583,9 +10586,13 @@ function motTrack(j){
 /* ============ v78 · HAFTALIK KAYIP (v116: temiz trendden) ============
    Biten son 6 haftada temiz trend kaç kilo değişti: Takvim → Kilo → "Hafta hafta" tablosunun
    Değişim sütunuyla aynı satırlar (cleanWeeks). Önceden ham haftalık ortalamaların farkıydı ve
-   yarım haftayı da yazıyordu (−1.06 "sürüyor"); "Hızın" ile çelişiyordu. */
+   yarım haftayı da yazıyordu (−1.06 "sürüyor"); "Hızın" ile çelişiyordu.
+   v118: içinde bulunulan hafta geri geldi — biten 5 hafta + "bu hf". Değeri temiz trendin geçen
+   hafta sonundan bugüne değişimi (tablodaki → satırı); altında haftanın kaçıncı günü yazar.
+   Rengi haftalık tempoya çevrilip gerekenle kıyaslanır, yoksa pazartesi hep "yavaş" görünür. */
 function motWeeklyHTML(req){
-  var w=cleanWeeks().filter(function(r){return !r.part;}).slice(-6);
+  var m0=monday(today()),all=cleanWeeks(),now=all.filter(function(r){return monday(r.m)===m0;});
+  var w=all.filter(function(r){return !r.part&&monday(r.m)!==m0;}).slice(now.length?-5:-6).concat(now);
   if(!w.some(function(x){return x.ch!=null;}))return '';
   function col(d){
     if(d==null)return 'var(--ink4)';
@@ -10593,7 +10600,9 @@ function motWeeklyHTML(req){
     return (req!=null&&-d>=Math.abs(req)-0.05)?C.green:C.amber;}
   return '<div class="mjwk"><div class="mjwkh"><b>Hafta hafta</b><span>temiz trendin değişimi, kg</span></div>'+
     '<div class="mjwkrow" style="grid-template-columns:repeat('+w.length+',minmax(0,1fr))">'+w.map(function(x){
-      return '<div><i>Hf '+wkLabel(x.wk)+'</i><b style="color:'+col(x.ch)+'">'+(x.ch==null?'—':sg2(x.ch))+'</b></div>';}).join('')+'</div>'+
+      var n=monday(x.m)===m0?dayDiff(m0,x.e)+1:0;
+      return '<div'+(n?' class="now"':'')+'><i>'+(n?'bu hf':'Hf '+wkLabel(x.wk))+'</i><b style="color:'+col(n&&x.ch!=null?x.ch*7/n:x.ch)+'">'+(x.ch==null?'—':sg2(x.ch))+'</b>'+
+        (n?'<em>'+n+'. gün</em>':'')+'</div>';}).join('')+'</div>'+
   '</div>';
 }
 /* ============ v87 · HAFTALIK ÖZET KARTI ============
