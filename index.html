@@ -2748,6 +2748,8 @@ var C={green:'#16a85a',amber:'#f4ad15',orange:'#ef5a1e',red:'#dc2626',blue:'#3b8
 var CH={green:'#5f9e78',amber:'#cf9a3c',orange:'#d1794e',red:'#c2695a',blue:'#7c9ec4',
         violet:'#9b8fc0',teal:'#5f9e96',pink:'#c48098',track:'#eee5d3'};
 
+/* v120 · 29 Ara: izolasyon ve makine hareketlerinde 15 üst sınırı 12'ye indi (8-12); yan kaldırış, face pull
+   ve fly 10-15. Gerekçe CHANGES'te, eski aralıklar PROGHIST'te. */
 /* v79 · 29 Eyl: yan kaldırışlar 12-20/15-20 → 10-15 ve 12-15, face pull 15-20 → 12-15.
    Gerekçe CHANGES'te. Eski aralıklar PROGHIST'te — 28 Eyl dahil öncesi eski hedefle. */
 var PROGRAM={
@@ -2759,33 +2761,33 @@ var PROGRAM={
     {n:'Düz dambıl press',s:3,r:[8,12]},
     {n:'Oturarak dambıl omuz press',s:3,r:[8,12]},
     {n:'Kablo yan kaldırış',s:3,r:[10,15]},          /* v97 · 23 Eki: 4 → 3 set */
-    {n:'Kafa üstü triceps ekstansiyon',s:3,r:[10,15]},
-    {n:'Halat pushdown',s:3,r:[12,15]}]},
+    {n:'Kafa üstü triceps ekstansiyon',s:3,r:[8,12]},
+    {n:'Halat pushdown',s:3,r:[8,12]}]},
   gun2:{label:'Çekiş · Sırt / Biceps',name:'Çekiş',short:'Çekiş',code:'ÇEK',color:C.blue,ex:[
     {n:'Lat pulldown / Barfiks',s:4,r:[8,12]},
     {n:'Makine row',s:3,r:[8,12]},
     {n:'Oturarak kablo row',s:3,r:[10,12]},
-    {n:'Face pull',s:3,r:[12,15]},
-    {n:'Kablo curl',s:3,r:[10,15]},
+    {n:'Face pull',s:3,r:[10,15]},
+    {n:'Kablo curl',s:3,r:[8,12]},
     {n:'EZ bar curl',s:3,r:[8,12]}]},   /* v115 · 21 Ara: Eğik dambıl curl yerine (v114'teki tek kol preacher aynı gün bırakıldı) */
   /* v66 · 8 Eyl: Romanian deadlift çıkarıldı (bel ağrısı). Kaybedilen 3 set
      Leg press ve Leg curl'e dağıtıldı — yeni hareket eklenmedi. */
   gun3:{label:'Bacak',name:'Bacak',short:'Bacak',code:'BAC',color:C.violet,ex:[
     {n:'Squat / Hack squat',s:3,r:[6,10]},
-    {n:'Leg press',s:4,r:[10,15]},
-    {n:'Leg curl',s:4,r:[10,15]},
-    {n:'Leg extension',s:2,r:[12,15]},
-    {n:'Ayakta calf raise',s:4,r:[10,15]}]},
+    {n:'Leg press',s:4,r:[8,12]},
+    {n:'Leg curl',s:4,r:[8,12]},
+    {n:'Leg extension',s:2,r:[8,12]},
+    {n:'Ayakta calf raise',s:4,r:[8,12]}]},
   /* v67 · 12 Eyl: Skullcrusher çıkarıldı (form oturmuyordu). Yerine İtiş gününde
      zaten yapılan Kafa üstü triceps ekstansiyon geldi — 3 set korundu, tekrar aralığı
-     İtiş'tekiyle aynı (10-15). Sıra da değişti: hareket 2. sıradan kablo bloğunun sonuna
+     İtiş'tekiyle aynı. Sıra da değişti: hareket 2. sıradan kablo bloğunun sonuna
      alındı, böylece kablo istasyonundaki üç hareket arka arkaya geliyor. */
   gun4:{label:'Omuz & Kol ⭐ (öncelik)',name:'Omuz & Kol',short:'Omuz/Kol',code:'OMZ',color:C.green,ex:[
     {n:'Oturarak dambıl yan kaldırış',s:4,r:[10,15]},
-    {n:'Kablo curl',s:3,r:[10,15]},                  /* v99 · 24 Eki: Hammer curl yerine (kablo) */
-    {n:'Face pull',s:3,r:[12,15]},
-    {n:'Tek kol kablo yan kaldırış',s:3,r:[12,15]},
-    {n:'Kafa üstü triceps ekstansiyon',s:3,r:[10,15]},
+    {n:'Kablo curl',s:3,r:[8,12]},                  /* v99 · 24 Eki: Hammer curl yerine (kablo) */
+    {n:'Face pull',s:3,r:[10,15]},
+    {n:'Tek kol kablo yan kaldırış',s:3,r:[10,15]},
+    {n:'Kafa üstü triceps ekstansiyon',s:3,r:[8,12]},
     {n:'Makine omuz press',s:3,r:[8,12]},
     {n:'Dar tutuş bench / Dips',s:3,r:[8,12]},
     {n:'Preacher curl',s:3,r:[10,12]}]},
@@ -2794,7 +2796,7 @@ var PROGRAM={
     {n:'Makine row',s:3,r:[8,12]},
     {n:'Eğik dambıl press',s:3,r:[8,12]},
     {n:'Oturarak dambıl yan kaldırış',s:3,r:[10,15]},
-    {n:'Kablo fly',s:3,r:[12,15]}]}
+    {n:'Kablo fly',s:3,r:[10,15]}]}
 };
 /* 26 Ağu 2026 — Üst Vücut gününden Halat pushdown, Kablo curl ve Cable crunch
    çıkarıldı. Gerekçe CHANGES dizisinde, rapora da her seferinde basılıyor.
@@ -2908,7 +2910,39 @@ var PROGHIST=[
           {n:'Oturarak kablo row',s:3,r:[10,12]},
           {n:'Face pull',s:3,r:[12,15]},
           {n:'Kablo curl',s:3,r:[10,15]},
-          {n:'Eğik dambıl curl',s:3,r:[10,12]}]}}
+          {n:'Eğik dambıl curl',s:3,r:[10,12]}]}},
+  /* 29 Ara öncesi — izolasyon, bacak makineleri 10-15 / 12-15 */
+  {to:'2026-12-29',days:{
+    gun1:[{n:'Eğik dambıl press',s:3,r:[8,12]},
+          {n:'Düz dambıl press',s:3,r:[8,12]},
+          {n:'Oturarak dambıl omuz press',s:3,r:[8,12]},
+          {n:'Kablo yan kaldırış',s:3,r:[10,15]},
+          {n:'Kafa üstü triceps ekstansiyon',s:3,r:[10,15]},
+          {n:'Halat pushdown',s:3,r:[12,15]}],
+    gun2:[{n:'Lat pulldown / Barfiks',s:4,r:[8,12]},
+          {n:'Makine row',s:3,r:[8,12]},
+          {n:'Oturarak kablo row',s:3,r:[10,12]},
+          {n:'Face pull',s:3,r:[12,15]},
+          {n:'Kablo curl',s:3,r:[10,15]},
+          {n:'EZ bar curl',s:3,r:[8,12]}],
+    gun3:[{n:'Squat / Hack squat',s:3,r:[6,10]},
+          {n:'Leg press',s:4,r:[10,15]},
+          {n:'Leg curl',s:4,r:[10,15]},
+          {n:'Leg extension',s:2,r:[12,15]},
+          {n:'Ayakta calf raise',s:4,r:[10,15]}],
+    gun4:[{n:'Oturarak dambıl yan kaldırış',s:4,r:[10,15]},
+          {n:'Kablo curl',s:3,r:[10,15]},
+          {n:'Face pull',s:3,r:[12,15]},
+          {n:'Tek kol kablo yan kaldırış',s:3,r:[12,15]},
+          {n:'Kafa üstü triceps ekstansiyon',s:3,r:[10,15]},
+          {n:'Makine omuz press',s:3,r:[8,12]},
+          {n:'Dar tutuş bench / Dips',s:3,r:[8,12]},
+          {n:'Preacher curl',s:3,r:[10,12]}],
+    gun5:[{n:'Lat pulldown / Barfiks',s:3,r:[8,12]},
+          {n:'Makine row',s:3,r:[8,12]},
+          {n:'Eğik dambıl press',s:3,r:[8,12]},
+          {n:'Oturarak dambıl yan kaldırış',s:3,r:[10,15]},
+          {n:'Kablo fly',s:3,r:[12,15]}]}}
 ];
 /* d tarihinde o plan gününde yürürlükte olan hareket listesi.
    d verilmezse bugünkü (yani PROGRAM'daki) liste döner. */
@@ -2936,6 +2970,13 @@ function planLen(dt,d){return planEx(dt,d).length;}
    Uygulamanın kendi sürüm notları buraya GİRMEZ; onlar RELEASES'te ve
    yalnızca Daha → Uygulama ekranında görünür. */
 var CHANGES=[
+ {d:'2026-12-29',
+  t:'Tekrar aralıkları: 10-15 / 12-15 → 8-12 (izolasyon ve bacak makineleri)',
+  y:['SEBEP: Kas büyümesi için 15 tekrar gerekmiyor; set tükenmeye yakın bitince 8 tekrar da 15 tekrar da benzer kas yapıyor. Yüksek tekrar daha çok yoruyor ve seti uzatıyor, ağır yük gücü daha çok artırıyor. Bu hareketlerde 15 için ayrı bir gerekçe de yoktu.',
+     'YENİ 8-12: Leg press, Leg curl, Leg extension, Ayakta calf raise, Halat pushdown, Kablo curl, Kafa üstü triceps ekstansiyon.',
+     'YENİ 10-15: Face pull, Kablo fly, Tek kol kablo yan kaldırış (12-15 idi). Yan kaldırışlar 10-15 kaldı: kablo 5 kg atlıyor, hafif yükte bu %20-25 artış; 12 tekrarda geçilirse yeni kiloda 3-4 tekrar kalır.',
+     'DİNLENME: 60 sn dinlenilen hareketler 90 sn, tek kol kablo yan kaldırış 45 → 60 sn. 60 saniyenin üstünde dinlenmek kas için küçük bir avantaj sağlıyor, 90 üstünde ek fayda görünmüyor.',
+     'SET SAYILARI AYNI. GEÇMİŞ VERİ DEĞİŞMEDİ: 28 Ara dahil öncesi eski aralıklarla (PROGHIST) değerlendiriliyor. Kıyaslar tahmini 1RM üzerinden, kesintisiz sürüyor.']},
  {d:'2026-12-21',
   t:'Çekiş: Tek kol dambıl preacher curl yerine EZ bar curl (aynı gün)',
   y:['SEBEP: Tek kol dambıl preacher curl de kolun yapısı gereği zorladı; aynı seansta sabit EZ bar ile geniş (dış) tutuşla curl\'e geçildi. EZ bar\'da bilek tam dışa dönmüyor, düz bara ve dambıla göre daha rahat.',
@@ -3075,6 +3116,11 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-29',
+  t:'Tekrarlar 8-12’ye indi, dinlenmeler uzadı (v120)',
+  y:['Leg press, leg curl, leg extension, calf raise, halat pushdown, kablo curl ve kafa üstü triceps 8-12. Face pull, kablo fly ve tek kol kablo yan kaldırış 10-15. Gerekçe Program Değişiklikleri kaydında.',
+     '60 saniye dinlenilen hareketler 90 saniye, tek kol kablo yan kaldırış 60 saniye oldu.',
+     '29 Ara öncesi günler eski aralıklarla değerlendiriliyor; puanlar ve rekorlar değişmedi.']},
  {d:'2026-12-28',
   t:'Haftalık özet de aynı kiloyu gösteriyor (v119)',
   y:['Haftalık özet kartı haftanın kilo kaybını ham ortalamalardan hesaplıyordu; Yolculuk kartıyla farklı sayı çıkıyordu. Artık ikisi de temiz trendden geliyor. Kilo ekranındaki hafta hafta listesi de aynı.',
@@ -4175,25 +4221,25 @@ var EXMETA={
  'Eğik dambıl press':['incline','incline dumbbell press','Sedye 30° eğik. Dambılları göğsün üst kısmından dikey yukarı it.',150],
  'Düz dambıl press':['dbBench','flat dumbbell bench press','Dambılları göğüs hizasından yukarı it. Barbelle göre omuza daha nazik, hareket açıklığı daha geniş.',150],
  'Oturarak dambıl omuz press':['ohp','seated dumbbell shoulder press','Sırt dik. Dambıllar kulak hizasından baş üstüne çıkar.',120],
- 'Kablo yan kaldırış':['cableLat','cable lateral raise','Kabloyu vücudunun önünden çaprazla, kolu yana omuz hizasına aç. Omzunu yukarı kaldırma.',60],
+ 'Kablo yan kaldırış':['cableLat','cable lateral raise','Kabloyu vücudunun önünden çaprazla, kolu yana omuz hizasına aç. Omzunu yukarı kaldırma.',90],
  'Kafa üstü triceps ekstansiyon':['ohTri','overhead cable triceps extension','Halat başının arkasında, dirsekler sabit ve yukarıda; sadece ön kolu uzat.',90],
- 'Halat pushdown':['pushdown','rope triceps pushdown','Dirsekler gövdene yapışık. Halatı aşağı it, en altta iki ucu dışa ayır.',60],
+ 'Halat pushdown':['pushdown','rope triceps pushdown','Dirsekler gövdene yapışık. Halatı aşağı it, en altta iki ucu dışa ayır.',90],
  'Lat pulldown / Barfiks':['pulldown','lat pulldown','Göğsü yukarı ver, barı köprücük kemiğine çek. Kolla değil dirsekle çek.',120],
  'Makine row':['rowChest','chest supported machine row','Göğüs destekli row makinesi ya da oturarak makine row — hangisi boşsa. Ağırlığı karnına doğru çek, omuzları geriye sık. Bele yük binmez.',105],
  'Oturarak kablo row':['rowSeat','seated cable row','Göğüs dik, kolu karnına çek, sonda kürek kemiklerini sık. Gövdeyi sallama.',105],
- 'Face pull':['facePull','face pull','Halatı yüz hizana çek, dirsekleri geriye ve yukarı aç. Duruşu düzeltir.',60],
+ 'Face pull':['facePull','face pull','Halatı yüz hizana çek, dirsekleri geriye ve yukarı aç. Duruşu düzeltir.',90],
  'EZ bar curl':['curlEZ','EZ bar curl','Sabit EZ bar, dış (geniş) kavrama. Dirsekler gövdenin yanında sabit; gövdeyle sallama yok. En altta kolu tam aç, en üstte sıkıp yavaş in.',90],
  'Tek kol dambıl preacher curl':['preacherDB','single arm dumbbell preacher curl','Eğik sehpanın sırtlığı preacher pedi olur: koltuk altın pedin üst kenarında, pazunun arkası pede yapışık. Kilitlemeden in, en altta zıplatma. Önce zayıf kol, sonra öbürü; kilo tek dambılın kilosu.',60],
  'Eğik dambıl curl':['curlIncline','incline dumbbell curl','Eğik sedyede kollar gövdenin gerisinde sarkar; biceps en gergin yerden çalışır.',90],
- 'Kablo curl':['curlCable','cable biceps curl','Alt makara, dirsek gövdeye sabit. Kabloda gerginlik hiç kaybolmaz.',60],
+ 'Kablo curl':['curlCable','cable biceps curl','Alt makara, dirsek gövdeye sabit. Kabloda gerginlik hiç kaybolmaz.',90],
  'Squat / Hack squat':['squat','hack squat machine','Serbest squat formun oturmadıysa hack squat makinesiyle başla — öğrenmesi kolay, bel riski düşük.',150],
  'Romanian deadlift':['rdl','romanian deadlift','Dizler hafif bükülü ve sabit. Kalçanı geri it, barı bacak boyunca indir. Sırtı yuvarlama.',150],
  'Leg press':['legPress','leg press','Dizleri göğse doğru indir. Kalçan sedyeden kalkacak kadar derine inme.',120],
- 'Leg curl':['legCurl','lying leg curl','Yüzüstü ya da oturarak topuğu kalçana doğru çek. Arka bacak izolasyonu.',90],
+ 'Leg curl':['legCurl','lying leg curl','Topuğu kalçana doğru çek. Oturarak makine varsa onu tercih et: arka bacak daha gergin çalışır. Makineyi değiştirirsen kiloyu yeniden ayarla.',90],
  'Leg extension':['legExt','leg extension','Oturarak bacağı düzleştir, tepede bir saniye sık. Ön bacak izolasyonu.',90],
- 'Ayakta calf raise':['calf','standing calf raise','Topuğu tam yukarı kaldır, aşağıda tam gerilmeye izin ver. Yarım tekrar yapma.',60],
- 'Oturarak dambıl yan kaldırış':['latRaise','seated dumbbell lateral raise','Dik sedyede otur (momentum yapamazsın), kolları yana omuz hizasına aç. Ağırlık hafif olacak.',60],
- 'Tek kol kablo yan kaldırış':['cableLat','single arm cable lateral raise','Tek kol, yüksek tekrar. Kası hissetmesi en kolay varyasyon.',45],
+ 'Ayakta calf raise':['calf','standing calf raise','Topuğu tam yukarı kaldır, aşağıda tam gerilmeye izin ver. Yarım tekrar yapma.',90],
+ 'Oturarak dambıl yan kaldırış':['latRaise','seated dumbbell lateral raise','Dik sedyede otur (momentum yapamazsın), kolları yana omuz hizasına aç. Ağırlık hafif olacak.',90],
+ 'Tek kol kablo yan kaldırış':['cableLat','single arm cable lateral raise','Tek kol, kolu yana omuz hizasına aç. Kası hissetmesi en kolay varyasyon.',60],
  'Makine omuz press':['ohpMachine','machine shoulder press','Sabit yörünge. Formu düşünmeden ağırlığa yüklenebilirsin.',105],
  'Dar tutuş bench / Dips':['dips','triceps dips','Eller omuz genişliğinde, dirsekler gövdeye yakın. Dips yaparsan dik dur, öne eğilme.',120],
  'Skullcrusher':['skull','ez bar skullcrusher','Sırtüstü yat. Sadece dirsekten bükerek barı alnına indir; üst kolun sabit ve dik kalır.',90],
@@ -7599,7 +7645,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v119 · 28 Ara 2026';
+var APPVER='v120 · 29 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
