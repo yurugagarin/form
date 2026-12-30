@@ -3116,6 +3116,11 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2026-12-30',
+  t:'Haftanın kaybı gerçekten o haftadan (v121)',
+  y:['“bu hf” kutusu bu haftaki tartılardan değil, son 28 günün hızından geliyordu (hız × gün). Kaybın dursa bile düşüyor görünürdü. Artık trend kilonun geçen hafta sonundan bugüne değişimi; altında hangi kilodan hangi kiloya geldiği yazıyor.',
+     'Biten haftalar, haftalık özet, Takvim tablosu ve kilo ekranı da aynı hesabı kullanıyor. Hafta bitince rakam bir daha oynamıyor.',
+     '“Hızın” değişmedi: temiz tartılardan, son 28 günün hızı. 21 Ara öncesi haftaların puanı değişmedi.']},
  {d:'2026-12-29',
   t:'Tekrarlar 8-12’ye indi, dinlenmeler uzadı (v120)',
   y:['Leg press, leg curl, leg extension, calf raise, halat pushdown, kablo curl ve kafa üstü triceps 8-12. Face pull, kablo fly ve tek kol kablo yan kaldırış 10-15. Gerekçe Program Değişiklikleri kaydında.',
@@ -7645,7 +7650,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v120 · 29 Ara 2026';
+var APPVER='v121 · 30 Ara 2026';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -9619,8 +9624,8 @@ function detailLayer(){
           if(ws.length<2)return '';
           var rows=ws.map(function(m2){
             var a=byW[m2];return {m:m2,avg:a.reduce(function(x,y){return x+y;},0)/a.length,n:a.length};});
-          /* v119: kiloda temiz trend — Yolculuk, Takvim ve haftalık özetle aynı satırlar */
-          var cwk=isW?cleanWeeks().filter(function(r){return r.te!=null;}):[],cl=cwk.length>1;
+          /* v121: kiloda trend kilo — Yolculuk, Takvim ve haftalık özetle aynı satırlar */
+          var cwk=isW?trendWeeks().filter(function(r){return r.te!=null;}):[],cl=cwk.length>1;
           if(cl)rows=cwk.map(function(r){return {m:monday(r.m),avg:r.te,dl:r.ch,n:r.n};});
           var mxAbs=0;
           rows.forEach(function(rw,i2){if(!cl)rw.dl=i2?rw.avg-rows[i2-1].avg:null;
@@ -9636,7 +9641,7 @@ function detailLayer(){
                 '<span class="wkdd" style="color:'+dcol(rw.dl)+'">'+(rw.dl==null?'ilk':(cl?sg2(rw.dl):sgn(rw.dl)))+'</span></div>';
             }).join('')+
             '<div class="wkdn">'+(ups.length
-              ? (down?'Artış görülen hafta':'Düşüş görülen hafta')+': <b>'+ups.map(function(rw){return fdate(rw.m);}).join(', ')+'</b>. '+(cl?'Hafta sonundaki temiz trendler karşılaştırılır.':'Haftalık ortalamalar karşılaştırılır — tek gün tartısı değil.')
+              ? (down?'Artış görülen hafta':'Düşüş görülen hafta')+': <b>'+ups.map(function(rw){return fdate(rw.m);}).join(', ')+'</b>. '+(cl?'Hafta sonundaki trend kilolar karşılaştırılır.':'Haftalık ortalamalar karşılaştırılır — tek gün tartısı değil.')
               : (down?'Hiçbir hafta net artış yok — yön istikrarlı aşağı.':'Net düşüş yaşanmamış.'))+'</div></div>';
         })()+
         '<div class="dtable" style="margin-top:6px">'+pts.slice().reverse().slice(0,30).map(function(p,i,arr){
@@ -10110,10 +10115,14 @@ function kgSpeedChart(){
       'Bant, o hızın ne kadar kesin olduğunu gösterir: bant sıfırın üstündeyse o tarihte kesin kilo veriyordun.');
 }
 /* Hafta hafta: temiz tartıların ham ortalaması (yumuşatılmamış) ve temiz trendin hafta sonundaki değeri */
-/* hafta satırları — hem Takvim tablosu hem Yolculuk şeridi okur (v116) */
-function cleanWeeks(){
-  var ws=weightSeries(),nz=noiseMap(),cc=cleanCurve(),td=today();if(!ws.length||!cc.length)return [];
-  var cm={};cc.forEach(function(p){cm[p.d]=p.v;});
+/* hafta satırları — Takvim tablosu, Yolculuk şeridi, haftalık özet ve kilo ekranı okur (v116)
+   v121 — DEĞİŞİM TREND KİLODAN. Temiz trendin (cleanCurve) son iki haftası tek düz çizgi olduğu için
+   "bu haftanın kaybı" aslında hız × gün çıkıyordu; o haftanın tartıları sonucu değiştirmiyordu (kayıp
+   dursa bile haftada −0.59 yazardı). Trend kilo (trendW, ekrandaki büyük sayı) her tartıya tepki
+   verir ve hafta bitince bir daha değişmez. ts = önceki haftanın son trendi, te = bu haftanınki. */
+function trendWeeks(){
+  var ws=weightSeries(),nz=noiseMap(),td=today();if(!ws.length)return [];
+  var cm={};trendW().forEach(function(p){cm[p.d]=p.v;});
   var m0=monday(ws[0].d),rows=[],prevT=null;
   for(var m=m0;m<=td;m=addD(m,7)){
     var e=addD(m,6);if(e>td)e=td;
@@ -10121,13 +10130,15 @@ function cleanWeeks(){
     var avg=cl.length?cl.reduce(function(a,p){return a+p.v;},0)/cl.length:null;
     var te=null;for(var d=e;d>=m;d=addD(d,-1)){if(cm[d]!=null){te=cm[d];break;}}
     var ts=prevT;if(ts==null){for(var d2=m;d2<=e;d2=addD(d2,1)){if(cm[d2]!=null){ts=cm[d2];break;}}}
-    rows.push({m:m<ws[0].d?ws[0].d:m,e:e,wk:weekIdx(m),n:all.length,k:cl.length,avg:avg,te:te,ch:(te!=null&&ts!=null)?te-ts:null,part:e<addD(m,6)||m<ws[0].d});
+    rows.push({m:m<ws[0].d?ws[0].d:m,e:e,wk:weekIdx(m),n:all.length,k:cl.length,avg:avg,ts:ts,te:te,ch:(te!=null&&ts!=null)?te-ts:null,part:e<addD(m,6)||m<ws[0].d});
     if(te!=null)prevT=te;
   }
   return rows;
 }
+/* süren hafta: bugüne kadarki değişim + kalan günler "Hızın" ile */
+function weekExpect(ch,n){var q=rateInfo();return q?ch+q.slope*(7-n)/7:ch*7/n;}
 function kgWeeks(){
-  var rows=cleanWeeks();if(!rows.length)return '';
+  var rows=trendWeeks();if(!rows.length)return '';
   var mxa=0.05;rows.forEach(function(r){if(r.ch!=null)mxa=Math.max(mxa,Math.abs(r.ch));});
   return '<div class="cwrap kgwk"><div class="kgct" style="margin-top:2px">Hafta hafta</div>'+
     '<div class="kgwr kgwh"><span>Hf</span><span>Tarih</span><span>Temiz ort.</span><span>Trend</span><span>Değişim</span></div>'+
@@ -10138,7 +10149,7 @@ function kgWeeks(){
         '<span>'+(r.te!=null?fx(r.te,1):'—')+'</span>'+
         '<span class="kgwc">'+(r.ch!=null?'<u class="kgwb"><i style="width:'+bw+'%;background:'+(gain?C.red:C.blue)+'"></i></u><b>'+(r.ch<0?'−':'+')+fx(Math.abs(r.ch),2)+'</b>':'—')+'</span></div>';
     }).join('')+
-    '<div class="mhint2" style="margin-top:6px">Temiz ort.: o haftanın temiz tartılarının düz ortalaması (yanında temiz/toplam tartı). Trend: hafta sonundaki temiz trend; değişim bir önceki haftanın sonuna göre. → yarım hafta.</div>'+
+    '<div class="mhint2" style="margin-top:6px">Temiz ort.: o haftanın temiz tartılarının düz ortalaması (yanında temiz/toplam tartı). Trend: hafta sonundaki trend kilo (Yolculuk’taki büyük sayı); değişim bir önceki haftanın sonuna göre. → yarım hafta.</div>'+
   '</div>';
 }
 function kgTruth(){
@@ -10636,26 +10647,27 @@ function motTrack(j){
   g+='<text x="'+lx.toFixed(1)+'" y="'+(Y-13)+'" text-anchor="middle" font-family="Karla" font-size="11" font-weight="800" fill="'+col+'">'+fx(j.tn,1)+'</text>';
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+fx(j.b0,1)+' kg’dan '+fx(j.g0,0)+' kg’a, şu an '+fx(j.tn,1)+' kg">'+g+'</svg>';
 }
-/* ============ v78 · HAFTALIK KAYIP (v116: temiz trendden) ============
-   Biten son 6 haftada temiz trend kaç kilo değişti: Takvim → Kilo → "Hafta hafta" tablosunun
-   Değişim sütunuyla aynı satırlar (cleanWeeks). Önceden ham haftalık ortalamaların farkıydı ve
+/* ============ v78 · HAFTALIK KAYIP (v121: trend kilodan) ============
+   Biten son haftalarda trend kilo kaç kilo değişti (v121'e kadar temiz trend): Takvim → Kilo → "Hafta hafta" tablosunun
+   Değişim sütunuyla aynı satırlar (trendWeeks). Önceden ham haftalık ortalamaların farkıydı ve
    yarım haftayı da yazıyordu (−1.06 "sürüyor"); "Hızın" ile çelişiyordu.
-   v118: içinde bulunulan hafta geri geldi — biten 5 hafta + "bu hf". Değeri temiz trendin geçen
+   v118: içinde bulunulan hafta geri geldi — biten 5 hafta + "bu hf". Değeri trend kilonun geçen
    hafta sonundan bugüne değişimi (tablodaki → satırı); altında haftanın kaçıncı günü yazar.
    Rengi haftalık tempoya çevrilip gerekenle kıyaslanır, yoksa pazartesi hep "yavaş" görünür. */
 function motWeeklyHTML(req){
-  var m0=monday(today()),all=cleanWeeks(),now=all.filter(function(r){return monday(r.m)===m0;});
+  var m0=monday(today()),all=trendWeeks(),now=all.filter(function(r){return monday(r.m)===m0;});
   var w=all.filter(function(r){return !r.part&&monday(r.m)!==m0;}).slice(now.length?-5:-6).concat(now);
   if(!w.some(function(x){return x.ch!=null;}))return '';
   function col(d){
     if(d==null)return 'var(--ink4)';
     if(d>0.05)return C.orange;
     return (req!=null&&-d>=Math.abs(req)-0.05)?C.green:C.amber;}
-  return '<div class="mjwk"><div class="mjwkh"><b>Hafta hafta</b><span>temiz trendin değişimi, kg</span></div>'+
+  return '<div class="mjwk"><div class="mjwkh"><b>Hafta hafta</b><span>trend kilonun değişimi, kg</span></div>'+
     '<div class="mjwkrow" style="grid-template-columns:repeat('+w.length+',minmax(0,1fr))">'+w.map(function(x){
       var n=monday(x.m)===m0?dayDiff(m0,x.e)+1:0;
-      return '<div'+(n?' class="now"':'')+'><i>'+(n?'bu hf':'Hf '+wkLabel(x.wk))+'</i><b style="color:'+col(n&&x.ch!=null?x.ch*7/n:x.ch)+'">'+(x.ch==null?'—':sg2(x.ch))+'</b>'+
+      return '<div'+(n?' class="now"':'')+'><i>'+(n?'bu hf':'Hf '+wkLabel(x.wk))+'</i><b style="color:'+col(n&&x.ch!=null?weekExpect(x.ch,n):x.ch)+'">'+(x.ch==null?'—':sg2(x.ch))+'</b>'+
         (n?'<em>'+n+'. gün</em>':'')+'</div>';}).join('')+'</div>'+
+    (now[0]&&now[0].ts!=null&&now[0].te!=null?'<div class="mjwkf">Bu hafta: geçen haftanın sonunda <b>'+fx(now[0].ts,2)+'</b> → şimdi <b>'+fx(now[0].te,2)+' kg</b></div>':'')+
   '</div>';
 }
 /* ============ v87 · HAFTALIK ÖZET KARTI ============
@@ -10680,10 +10692,10 @@ function motWeeklyHTML(req){
    · HIZLI KAYIP yalnız güç düşüyorsa (−%1'den fazla) ya da haftada 1.5 kg'ı aşıyorsa 75'e iner;
      güç korunuyorsa kaybın kastan geldiğine dair işaret yok.
    Son iki kural WSC_FROM haftasından itibaren geçerli: eski haftaların puanı değişmez.
-   v119 — KİLO: WSC_FROM'dan itibaren haftanın kaybı ham ortalama farkı değil, temiz trendin
-   hafta başından beri değişimi (cleanWeeks; Yolculuk şeridi ve Takvim tablosuyla aynı satır).
-   Puan haftalık tempoya göre: pazartesi 1 günlük kayıptan 7 günlük kayıp beklenmez.
-   Temiz trend yoksa eski yönteme düşer. */
+   v119/v121 — KİLO: WSC_FROM'dan itibaren haftanın kaybı ham ortalama farkı değil, trend kilonun
+   hafta başından beri değişimi (trendWeeks; Yolculuk şeridi ve Takvim tablosuyla aynı satır).
+   Hafta sürerken puan hafta sonunda beklenen değişime göre (weekExpect): pazartesi tek tartıyla
+   puan kırılmaz. Hafta bitince gerçek değişimle kesinleşir. */
 var WSC_FROM='2026-12-21',LOSS_HARD=1.5;
 function wsPending(d,k,st){                /* k: dayScore kalemi */
   if(d!==today())return false;
@@ -10741,8 +10753,8 @@ function weekSummary(mon,wlRows){
   var wEnd=addD(mon,6)>td?td:addD(mon,6);
   var wNow=wkAvgW(mon,1),wPrev=wkAvgW(addD(mon,-7),2),req=reqSlopeAt(wEnd),dW=null;   /* v90: o haftanın hedefiyle */
   if(wNow&&wPrev)dW=wNow.v-wPrev.v;
-  var cw=v117?cleanWeeks().filter(function(r){return r.ch!=null&&monday(r.m)===mon;})[0]:null,wn=0,pace=dW;
-  if(cw){wn=dayDiff(mon,cw.e)+1;dW=cw.ch;pace=dW*7/wn;}
+  var cw=v117?trendWeeks().filter(function(r){return r.ch!=null&&monday(r.m)===mon;})[0]:null,wn=0,pace=dW,ts0=null;
+  if(cw){wn=dayDiff(mon,cw.e)+1;dW=cw.ch;ts0=cw.ts;pace=wn<7?weekExpect(dW,wn):dW;}
   if(dW!=null&&req!=null&&req<0){
     var loss=-pace,need=-req,ks,strOk=v117&&wl&&wl.chg!=null&&wl.chg>=-1&&loss<=LOSS_HARD;
     if(loss<=0)ks=Math.max(0,Math.round(30+loss*60));          /* arttıysa düşük */
@@ -10777,7 +10789,7 @@ function weekSummary(mon,wlRows){
     return v!=null&&v>=t*lo&&(hi==null||v<=t*hi);}).length;}
   var kc=col('kcal'),pr=col('p'),st=col('st');
   return {mon:mon,wk:wk,days:days,total:total,cats:cats,
-    w:{now:wNow,prev:wPrev,d:dW,req:req,cn:wn,pace:pace},
+    w:{now:wNow,prev:wPrev,d:dW,req:req,cn:wn,pace:pace,ts:ts0,te:cw?cw.te:null},
     str:{chg:wl?wl.chg:null,up:wl?wl.up:0,eq:wl?wl.eq:0,dn:wl?wl.dn:0,sess:weekProgress(mon),ups:ups,prs:prs},
     nut:{kcal:avg(kc),kn:kc.length,kIn:hits('kcal','kcal',.92,1.08),
       p:avg(pr),pIn:hits('p','protein',.97),pn:pr.length},
@@ -10816,7 +10828,8 @@ function wsumHTML(mon,fin){
   if(w.w.now){
     o+='<div class="wsrow"><span>Haftanın ortalaması</span><b>'+fx(w.w.now.v,1)+' kg</b></div>';
     if(w.w.d!=null)o+='<div class="wsrow"><span>'+(w.w.cn?'Bu haftanın değişimi':'Önceki haftaya göre')+'</span><b style="color:'+(w.w.pace<=-0.05?C.green:(w.w.pace>0.05?C.orange:'var(--ink)'))+'">'+sg(w.w.d,2)+' kg</b></div>';
-    if(w.w.cn&&w.w.cn<7)o+='<div class="wsrow"><span>Bu tempoyla hafta sonu</span><b>'+sg(w.w.pace,2)+' kg</b></div>';
+    if(w.w.ts!=null&&w.w.te!=null)o+='<div class="wsrow"><span>Trend kilo</span><b>'+fx(w.w.ts,2)+' → '+fx(w.w.te,2)+' kg</b></div>';
+    if(w.w.cn&&w.w.cn<7)o+='<div class="wsrow"><span>Hafta sonunda beklenen</span><b>'+sg(w.w.pace,2)+' kg</b></div>';
     if(w.w.req!=null)o+='<div class="wsrow"><span>Gereken hız</span><b>'+sg(w.w.req,2)+' kg/hf</b></div>';
   }else o+='<div class="wsrow"><span>Bu hafta tartı yok</span></div>';
   o+='</div>';
@@ -10849,7 +10862,7 @@ function wsumHTML(mon,fin){
   '</div>'+
   '<div class="mhint2" style="margin-top:8px">Puan: antrenman 30 · beslenme 25 · kilo 20 · adım 10 · uyku 10 · düzen 5. '+
     'Antrenman, beslenme, adım ve düzen günlük puanın kalemlerinden; kilo gereken hıza göre; uyku 7.5 saat = 100.'+
-    (mon>=WSC_FROM?' Kalori ve adımda haftanın ortalaması hedefteyse tam puan. Kilo değişimi temiz trendden, haftalık tempoya göre puanlanır; hızlı kayıp, güç korunuyorsa puan kırmaz.':'')+
+    (mon>=WSC_FROM?' Kalori ve adımda haftanın ortalaması hedefteyse tam puan. Kilo değişimi trend kilodan; hafta sürerken hafta sonunda beklenen değişime göre puanlanır; hızlı kayıp, güç korunuyorsa puan kırmaz.':'')+
     (w.pend?' Bugün bitmedi: henüz girilmeyen ya da tamamlanmayan kalemler puandan düşmüyor.':'')+'</div>';
   return o;
 }
