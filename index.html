@@ -181,7 +181,8 @@ input,button,select,textarea{font-family:inherit;color:inherit}
 .advt span{color:#6b5f4d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .advt b{font-family:'Fraunces';font-size:14px;font-weight:600;white-space:nowrap}
 .advr .mbar{height:6px;margin-top:5px}
-.advs{font-size:10.5px;font-weight:600;color:#b3a488;margin-top:3px}
+.advs,.advn{font-size:10.5px;font-weight:600;color:#b3a488;margin-top:3px}
+.advn{margin-top:12px;line-height:1.45}
 /* dar kartta etiket ile sayı üst üste binmesin: etiket kısalır, sayı korunur */
 .advr{min-width:0;overflow:hidden}
 .advt span{min-width:0;flex:1 1 auto}
@@ -3116,6 +3117,11 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2027-01-01',
+  t:'Son 7 gün yerine bu haftanın ortalaması (v122)',
+  y:['Özet’teki ortalama kartı artık pazartesiden bugüne. Geçen haftanın bir günü gece pencereden düşüp ortalamayı değiştirmiyor; kart pazartesi sıfırdan başlıyor, pazar akşamı bütün haftayı gösteriyor.',
+     'Süren günün yemeği ve adımı hedefe yaklaşınca ya da gün bitince ortalamaya giriyor; yarım gün ortalamayı düşürmüyor. Haftalık özetle aynı kural, aynı sayı.',
+     'Satıra dokununca bu haftanın günleri açılıyor. Hedef, sayılan günlerin kendi hedeflerinin ortalaması; haftalık özet de artık aynı hedefi yazıyor.']},
  {d:'2026-12-30',
   t:'Haftanın kaybı gerçekten o haftadan (v121)',
   y:['“bu hf” kutusu bu haftaki tartılardan değil, son 28 günün hızından geliyordu (hız × gün). Kaybın dursa bile düşüyor görünürdü. Artık trend kilonun geçen hafta sonundan bugüne değişimi; altında hangi kilodan hangi kiloya geldiği yazıyor.',
@@ -6263,33 +6269,73 @@ function trendChart(){
   return head+duo+strip+'</div>';
 }
 
+/* ============ v122 · BU HAFTANIN ORTALAMASI ============
+   Eskiden "son 7 gün" kayıyordu: geçen haftanın bir günü her gece pencereden düşüyor, ortalama
+   kendiliğinden değişiyordu. Artık takvim haftası: pazartesi → bugün; pazartesi sıfırdan başlar.
+   Süren gün haftalık özetteki kuralla (wsPending) sayılır: yarım günün kalorisi ortalamayı
+   düşürmesin diye hedefe yaklaşınca ya da gün bitince girer. Karbonhidrat ve yağ kaloriyle
+   birlikte girer. Böylece buradaki ve haftalık özetteki ortalama aynı sayı. */
+function weekDays(mon){var o=[],td=today();for(var i=0;i<7;i++){var d=addD(mon,i);if(d<=td)o.push(d);}return o;}
+var AVGPK={kcal:'kcal',c:'kcal',f:'kcal',p:'prot',st:'step'};
+function avgPend(d,k){
+  if(d!==today())return false;
+  if(AVGPK[k])return wsPending(d,AVGPK[k],1);
+  if(k==='krea')return !tookSup(d,'kreatin');
+  if(k==='trn'){var e=sessionEval(d);return !e||e.empty;}
+  return false;
+}
+/* haftanın antrenmanı: yapılan / planlanan (bütün hafta) ve bugüne kadar yapılmış olması gereken */
+function weekGym(mon){
+  var o={tam:0,plan:0,due:0},td=today();
+  for(var i=0;i<7;i++){var d=addD(mon,i),dt=effDt(d),t=dt?PROGRAM[dt]:null;if(!t||!t.ex.length)continue;
+    o.plan++;var e=sessionEval(d);if(e&&e.exm)continue;
+    var ok=!!(e&&!e.empty&&e.q>=.6);if(ok)o.tam++;if(ok||d<td)o.due++;}
+  return o;
+}
+/* hedef: ortalamaya giren günlerin kendi hedeflerinin ortalaması */
+function weekAvg(mon,k){
+  var m=AVG7META(k),v=0,t=0,n=0;
+  weekDays(mon).forEach(function(d){if(avgPend(d,k))return;var x=mGet(D(d),k);if(x==null)return;
+    v+=x;t+=m.tk?(TG(d)[m.tk]||0):m.t;n++;});
+  return n?{v:v/n,t:t/n,n:n}:{v:null,t:m.tk?(TG(today())[m.tk]||0):m.t,n:0};
+}
+function weekAvgRows(mon){
+  var rows=['kcal','p','c','f','st','slt'].map(function(k){
+    var m=AVG7META(k),a=weekAvg(mon,k),p=a.v==null?0:a.v/a.t;
+    return {k:k,l:m.l,v:a.v,t:a.t,u:k==='kcal'?'':m.u,dec:m.dec,c:k==='slt'?C.cyan:m.c,p:p,
+      ok:m.inv?p<=1.08:p>=.95,col:m.inv?(p<=1.08?m.c:C.red):null};});
+  var g=weekGym(mon),ds=weekDays(mon).filter(function(d){return !avgPend(d,'krea');}),
+    kr=ds.filter(function(d){return tookSup(d,'kreatin');}).length;
+  rows.push({k:'trn',l:'Antrenman',v:g.plan?g.tam:null,t:g.plan,raw:true,c:C.pink,p:g.plan?g.tam/g.plan:0,
+    ok:g.tam>=g.due,q:g.due?g.tam/g.due:null});
+  rows.push({k:'krea',l:'Kreatin',v:ds.length?kr:null,t:ds.length,raw:true,c:C.teal,p:ds.length?kr/ds.length:0,ok:kr>=ds.length});
+  rows.forEach(function(r){
+    var q=r.q!=null?r.q:r.p;
+    r.color=r.v==null?THC.c39:(r.col||(r.ok?r.c:(q>=.75?C.amber:C.orange)));
+    r.txt=r.v==null?'—':(r.raw?r.v+' / '+r.t:(r.dec?fx(r.v,r.dec):ti(r.v))+(r.u?' '+r.u:''));
+    r.tgt=r.raw?'':'hedef '+(r.dec?fx(r.t,r.dec):ti(r.t))+(r.u?' '+r.u:'');});
+  return rows;
+}
+function weekAvgHead(mon,rows){
+  var ds=weekDays(mon),cnt=rows.filter(function(r){return r.v!=null&&(r.q!==null||r.k!=='trn');});
+  return (ds.length>1?fdate(mon)+' – '+fdate(ds[ds.length-1]):fdate(mon)+' · hafta bugün başladı')+
+    (cnt.length?' · '+cnt.filter(function(r){return r.ok;}).length+'/'+cnt.length+' hedefte':'');
+}
+function weekAvgNote(){
+  var w=[['kcal','yemek'],['st','adım']].filter(function(x){return avgPend(today(),x[0]);}).map(function(x){return x[1];});
+  return w.length?'Bugün sürüyor: '+w.join(' ve ')+' gün dolunca ortalamaya girer.':'';
+}
 function adherence(){
-  var ks=keys().filter(function(d){return d<=today();}).slice(-7),T=TGavg(ks);   /* v90 */
-  if(!ks.length)return card('Son 7 Gün Uyum','—','<div style="padding:40px 20px;text-align:center;color:'+THC.c23+';font-size:13.5px">Henüz kayıt yok.</div>');
-  function avg(k){var a=ks.map(function(d){return D(d)[k];}).filter(function(v){return v!=null;});
-    return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
-  var gymPlan=0,gymDone=0;
-  ks.forEach(function(d){var t=PROGRAM[dtOf(d)];if(t&&t.ex.length){var e=sessionEval(d);if(e&&e.exm)return;gymPlan++;if(e&&!e.empty&&e.tam/e.total>=.6)gymDone++;}});
-  var rows=[
-    {k:'st',l:'Adım',v:avg('st'),t:T.steps,c:C.orange,u:''},
-    {k:'p',l:'Protein',v:avg('p'),t:T.protein,c:C.green,u:'g'},
-    {k:'c',l:'Karbonhidrat',v:avg('c'),t:T.carbs,c:C.amber,u:'g'},
-    {k:'f',l:'Yağ',v:avg('f'),t:T.fat,c:C.violet,u:'g'},
-    {k:'kcal',l:'Kalori',v:avg('kcal'),t:T.kcal,c:C.blue,u:'',inv:true},
-    {k:'trn',l:'Antrenman',v:gymDone,t:gymPlan||1,c:C.pink,u:'',raw:true},
-    {k:'krea',l:'Kreatin',v:supRate('kreatin',7),t:7,c:C.teal,u:'',raw:true}
-  ];
-  /* v66 — satır artık düğme: ortalamanın arkasındaki yedi gün açılıyor. */
+  if(!keys().filter(function(d){return d<=today();}).length)return card('Bu Haftanın Ortalaması','—','<div style="padding:40px 20px;text-align:center;color:'+THC.c23+';font-size:13.5px">Henüz kayıt yok.</div>');
+  var mon=monday(today()),rows=weekAvgRows(mon),nt=weekAvgNote();
+  /* v66 — satır artık düğme: ortalamanın arkasındaki günler açılıyor. */
   var body='<div style="padding:16px 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:13px 18px">'+rows.map(function(r){
-    var p=r.v==null?0:clamp(r.v/r.t*100);
-    var col=r.v==null?''+THC.c39+'':(r.inv?(r.v<=r.t*1.08?r.c:C.red):(p>=95?r.c:p>=75?C.amber:C.orange));
-    var txt=r.v==null?'—':(r.raw?r.v+' / '+r.t:ti(r.v)+(r.u?' '+r.u:'')+' · hedef '+ti(r.t));
     return '<button class="a7tap" data-a="dopen" data-kind="avg7" data-key="'+r.k+'">'+
       '<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700">'+
-      '<span>'+r.l+' <span class="a7chev">›</span></span><span style="color:'+THC.c21+';font-weight:600">'+txt+'</span></div>'+
-      '<div class="mbar" style="height:7px;margin-top:5px"><i style="width:'+p.toFixed(0)+'%;background:'+col+'"></i></div></button>';
-  }).join('')+'</div>';
-  return card('Son 7 Gün Ortalaması',ks.length+' gün · satıra dokun',body);
+      '<span>'+r.l+' <span class="a7chev">›</span></span><span style="color:'+THC.c21+';font-weight:600">'+r.txt+(r.tgt?' · '+r.tgt:'')+'</span></div>'+
+      '<div class="mbar" style="height:7px;margin-top:5px"><i style="width:'+clamp(r.p*100).toFixed(0)+'%;background:'+r.color+'"></i></div></button>';
+  }).join('')+'</div>'+(nt?'<div class="advn" style="padding:0 18px 14px;margin:0">'+nt+'</div>':'');
+  return card('Bu Haftanın Ortalaması',weekAvgHead(mon,rows)+' · satıra dokun',body);
 }
 function card(title,meta,body,cls,body2){
   if(body==null&&body2!=null){body=body2;}
@@ -7650,7 +7696,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v121 · 30 Ara 2026';
+var APPVER='v122 · 1 Oca 2027';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -8810,50 +8856,20 @@ function musCard(mw,mt,wp,mex){
       :'<div class="sfoot" style="margin-top:8px">Yapılan günlere göre hiçbir kas geride değil.</div>')+
   '</div>';
 }
-/* Web'deki "Son 7 Gün Ortalaması" kartının telefon sürümü.
-   Aynı hesap, salon moduna uygun tek sütun düzeni. */
+/* Masaüstündeki "Bu Haftanın Ortalaması" kartının telefon sürümü; hesap ortak (weekAvgRows). */
 function adherenceM(){
-  var ks=keys().filter(function(d){return d<=today();}).slice(-7);
-  if(!ks.length)return '';
-  function avg(k){var a=ks.map(function(d){return D(d)[k];}).filter(function(v){return v!=null;});
-    return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
-  /* v90: kıyas hedefi, bu yedi günün KENDİ hedeflerinin ortalaması */
-  var T={};['kcal','protein','carbs','fat','steps'].forEach(function(k){
-    T[k]=ks.reduce(function(a,d){return a+(TG(d)[k]||0);},0)/ks.length;});
-  var gymPlan=0,gymDone=0;
-  ks.forEach(function(d){var t=PROGRAM[dtOf(d)];
-    if(t&&t.ex.length){var e=sessionEval(d);if(e&&e.exm)return;gymPlan++;if(e&&!e.empty&&e.tam/e.total>=.6)gymDone++;}});
-  /* uyku ortalaması gece+gündüz toplamı üzerinden — iki alan da olabilir,
-     yalnız biri de. avg() tek alan okuduğu için ayrı hesaplanıyor. */
-  var slA=ks.map(function(d){return slTot(D(d));}).filter(function(v){return v!=null;});
-  var avgTot=slA.length?Math.round(slA.reduce(function(x,y){return x+y;},0)/slA.length*10)/10:null;
-  var rows=[
-    {k:'kcal',l:'Kalori',v:avg('kcal'),t:T.kcal,c:C.blue,u:'',inv:true},
-    {k:'p',l:'Protein',v:avg('p'),t:T.protein,c:C.green,u:'g'},
-    {k:'c',l:'Karbonhidrat',v:avg('c'),t:T.carbs,c:C.amber,u:'g'},
-    {k:'f',l:'Yağ',v:avg('f'),t:T.fat,c:C.violet,u:'g'},
-    {k:'st',l:'Adım',v:avg('st'),t:T.steps,c:C.orange,u:''},
-    {k:'slt',l:'Uyku',v:avgTot,t:7.5,c:C.cyan,u:'sa',dec:1},
-    {k:'trn',l:'Antrenman',v:gymDone,t:gymPlan||1,c:C.pink,u:'',raw:true},
-    {k:'krea',l:'Kreatin',v:supRate('kreatin',7),t:7,c:C.teal,u:'',raw:true}
-  ];
-  var hit=0,tot=0;
-  rows.forEach(function(r){if(r.v==null)return;tot++;
-    var ok=r.inv?(r.v<=r.t*1.08):(r.v/r.t>=.95);if(ok)hit++;});
+  if(!keys().filter(function(d){return d<=today();}).length)return '';
+  var mon=monday(today()),rows=weekAvgRows(mon),nt=weekAvgNote();
   return '<div class="scard static">'+
-    '<div class="shead"><div><div class="stitle">Son 7 Gün Ortalaması</div>'+
-      '<div class="ssub">'+ks.length+' gün kayıt'+(tot?' · '+hit+'/'+tot+' hedef tutmuş':'')+' · satıra dokun</div></div></div>'+
+    '<div class="shead"><div><div class="stitle">Bu Haftanın Ortalaması</div>'+
+      '<div class="ssub">'+weekAvgHead(mon,rows)+' · satıra dokun</div></div></div>'+
     '<div class="advg">'+rows.map(function(r){
-      var p=r.v==null?0:clamp(r.v/r.t*100);
-      var col=r.v==null?''+THC.c39+'':(r.inv?(r.v<=r.t*1.08?r.c:C.red):(p>=95?r.c:p>=75?C.amber:C.orange));
-      var txt=r.v==null?'—':(r.raw?r.v+' / '+r.t
-        :(r.dec?fx(r.v,r.dec):ti(r.v))+(r.u?' '+r.u:''));
-      var sub=r.raw?'':('hedef '+(r.dec?fx(r.t,r.dec):ti(r.t))+(r.u?' '+r.u:''));
       return '<button class="advr tap" data-a="dopen" data-kind="avg7" data-key="'+r.k+'">'+
         '<div class="advt"><span>'+r.l+' <span class="a7chev">›</span></span>'+
-        '<b style="color:'+col+'">'+txt+'</b></div>'+
-        '<div class="mbar"><i style="width:'+p.toFixed(0)+'%;background:'+col+'"></i></div>'+
-        (sub?'<div class="advs">'+sub+'</div>':'')+'</button>';}).join('')+'</div>'+
+        '<b style="color:'+r.color+'">'+r.txt+'</b></div>'+
+        '<div class="mbar"><i style="width:'+clamp(r.p*100).toFixed(0)+'%;background:'+r.color+'"></i></div>'+
+        (r.tgt?'<div class="advs">'+r.tgt+'</div>':'')+'</button>';}).join('')+'</div>'+
+    (nt?'<div class="advn">'+nt+'</div>':'')+
   '</div>';
 }
 /* ============ v70 · YENİ GÖSTERGELER ============ */
@@ -9199,9 +9215,7 @@ document.addEventListener('pointermove',function(ev){
 });
 function gymSum(){
   var lw=lastW(),rem=lw!=null?lw-S.goal.weight:null;
-  var m=monday(today()),tam=0,plan=0,muaf=0;
-  for(var i=0;i<7;i++){var d=addD(m,i),dt=effDt(d),t=dt?PROGRAM[dt]:null;
-    if(t&&t.ex.length){plan++;var e=sessionEval(d);if(e&&e.exm)muaf++;else if(e&&!e.empty&&e.q>=.6)tam++;}}
+  var wg=weekGym(monday(today())),tam=wg.tam,plan=wg.plan;
   var ds=chartDays();
   var wp=ds.filter(function(x){return D(x).w!=null;}).map(function(x){return{d:x,v:D(x).w};});
   var bp=ds.filter(function(x){return D(x).b!=null;}).map(function(x){return{d:x,v:D(x).b};});
@@ -9333,11 +9347,11 @@ function gymSum(){
     '<div style="padding:4px 0 0">'+progressCard()+'</div>';
 }
 
-/* ============ SON 7 GÜN — SATIRIN ARKASI (v66) ============
-   "Son 7 gün ortalaması" tek sayı veriyordu: 2.040 kcal. Ama o ortalama iki
+/* ============ BU HAFTA — SATIRIN ARKASI (v66, v122'den beri takvim haftası) ============
+   Haftalık ortalama tek sayı veriyordu: 2.040 kcal. Ama o ortalama iki
    çok farklı haftadan çıkabilir — her gün 2.040 yiyen hafta ile üç gün 1.500,
    iki gün 2.900 yiyen hafta aynı ortalamayı verir. Ortalamaya bakıp "iyi
-   gidiyorum" demek bu yüzden yanıltıcı. Satıra dokununca o yedi günün tek tek
+   gidiyorum" demek bu yüzden yanıltıcı. Satıra dokununca o günlerin tek tek
    ne olduğu, kaç günün hedefi tuttuğu ve en düşük/en yüksek gün açılır. */
 function AVG7META(k){
   var T=S.targets;
@@ -9353,11 +9367,7 @@ function AVG7META(k){
   };
   return M[k]||{l:k,u:'',t:1,c:C.blue};
 }
-function avg7Days(){
-  var out=[],d=today();
-  for(var i=6;i>=0;i--)out.push(addD(d,-i));
-  return out;
-}
+function avg7Days(){return weekDays(monday(today()));}
 function avg7Val(d,k,m){
   var r=D(d);
   if(m.kind==='sup')return (r.sup&&r.sup[m.sup])?1:0;
@@ -9374,10 +9384,10 @@ function avg7Body(k,m){
   var ds=avg7Days(),rows=[],vals=[],hit=0,n=0;
   ds.forEach(function(d){
     var v=avg7Val(d,k,m);
-    rows.push({d:d,v:v});
-    if(v==null)return;
+    var mt=m.tk?(TG(d)[m.tk]||m.t):m.t,pn=avgPend(d,k);   /* v90: o günün hedefi */
+    rows.push({d:d,v:v,t:mt,pn:pn});
+    if(v==null||pn)return;
     n++;vals.push(v);
-    var mt=m.tk?(TG(d)[m.tk]||m.t):m.t;   /* v90: o günün hedefi */
     var ok=m.inv?(v<=mt*1.08&&v>=mt*0.85):(m.kind==='trn'?v>=0.6:(m.kind==='sup'?v>0:v/mt>=0.95));
     if(ok)hit++;
   });
@@ -9390,34 +9400,35 @@ function avg7Body(k,m){
     if(m.kind==='sup')return v>0?'alındı':'yok';
     return (m.dec?fx(v,m.dec):ti(v))+(m.u?' '+m.u:'');
   }
-  var mx=Math.max(m.t,hi||0)*1.1||1;
+  var wt=m.kind?m.t:weekAvg(ds[0],k).t;      /* karttaki hedefle aynı sayı */
+  var mx=Math.max.apply(null,rows.map(function(x){return Math.max(x.t,x.v||0);}))*1.1||1;
   var cells=[
-    ['Ortalama',avg==null?'—':(m.kind==='trn'?'%'+Math.round(avg*100):(m.kind==='sup'?hit+'/7':(m.dec?fx(avg,m.dec):ti(avg)))),
-      (m.kind==='trn'||m.kind==='sup')?'':m.u,n+' / 7 gün kayıtlı',''+THC.c6+''],
-    ['Hedefi tutan',hit+' gün','/ 7',(m.kind==='sup'?'alındığı gün':(m.inv?'hedef bandında':'hedefin %95’i ve üstü')),
-      hit>=5?C.green:(hit>=3?C.amber:C.orange)],
-    ['En düşük',show(lo),'', (m.kind==='sup'?'':'yedi gün içinde'),''+THC.c6+''],
-    ['En yüksek',show(hi),'','yedi gün içinde',''+THC.c6+'']
+    ['Ortalama',avg==null?'—':(m.kind==='trn'?'%'+Math.round(avg*100):(m.kind==='sup'?hit+'/'+n:(m.dec?fx(avg,m.dec):ti(avg)))),
+      (m.kind==='trn'||m.kind==='sup')?'':m.u,n+' gün sayıldı',''+THC.c6+''],
+    ['Hedefi tutan',hit+' gün','/ '+n,(m.kind==='sup'?'alındığı gün':(m.inv?'hedef bandında':'hedefin %95’i ve üstü')),
+      !n?THC.c6:(hit/n>=.7?C.green:(hit/n>=.4?C.amber:C.orange))],
+    ['En düşük',show(lo),'', (m.kind==='sup'?'':'bu hafta'),''+THC.c6+''],
+    ['En yüksek',show(hi),'','bu hafta',''+THC.c6+'']
   ];
   var list='<div class="a7">'+rows.map(function(x){
-    var v=x.v,p=(v==null)?0:clamp(v/mx*100),tp=clamp(m.t/mx*100);
-    var col=(v==null)?''+THC.c39+''
+    var v=x.v,p=(v==null)?0:clamp(v/mx*100),tp=clamp(x.t/mx*100);
+    var col=(v==null||x.pn)?''+THC.c39+''
       :(m.kind==='sup'?(v>0?m.c:''+THC.c34+'')
       :(m.kind==='trn'?(v>=0.85?C.green:(v>=0.6?C.amber:C.orange))
-      :(m.inv?((v<=m.t*1.08&&v>=m.t*0.85)?m.c:C.red):(v/m.t>=0.95?m.c:(v/m.t>=0.75?C.amber:C.orange)))));
+      :(m.inv?((v<=x.t*1.08&&v>=x.t*0.85)?m.c:C.red):(v/x.t>=0.95?m.c:(v/x.t>=0.75?C.amber:C.orange)))));
     var dl=(x.d===today());
     return '<div class="a7r'+(dl?' now':'')+'">'+
       '<div class="a7d">'+GUN[pd(x.d).getDay()].slice(0,3)+'<i>'+pd(x.d).getDate()+'</i></div>'+
       '<div class="a7b"><span style="width:'+p.toFixed(0)+'%;background:'+col+'"></span>'+
         ((m.kind==='sup')?'':'<u style="left:'+tp.toFixed(0)+'%"></u>')+'</div>'+
-      '<div class="a7v" style="color:'+col+'">'+show(v)+'</div></div>';
+      '<div class="a7v" style="color:'+(x.pn?'var(--ink3,#b3a488)':col)+'">'+(x.pn&&(m.kind||v==null)?'sürüyor':show(v))+'</div></div>';
   }).join('')+'</div>';
   return '<div class="mstats">'+cells.map(function(x){
       return '<div><div class="l">'+x[0]+'</div>'+
         '<div class="v" style="color:'+x[4]+'">'+x[1]+(x[2]?'<span>'+x[2]+'</span>':'')+'</div>'+
         '<div class="s">'+esc(x[3])+'</div></div>';}).join('')+'</div>'+
-    ((m.kind==='sup'||m.kind==='trn')?'':'<div class="a7note">İnce dikey çizgi hedef ('+
-      (m.dec?fx(m.t,m.dec):ti(m.t))+(m.u?' '+m.u:'')+'). Ortalama iyi görünse bile günler '+
+    ((m.kind==='sup'||m.kind==='trn')?'':'<div class="a7note">İnce dikey çizgi o günün hedefi (ortalama '+
+      (m.dec?fx(wt,m.dec):ti(wt))+(m.u?' '+m.u:'')+'). '+(avgPend(today(),k)?'Bugün sürüyor, gün dolunca sayılır. ':'')+'Ortalama iyi görünse bile günler '+
       'birbirinden çok uzaksa hafta düzgün geçmemiş demektir.</div>')+
     list;
 }
@@ -9548,7 +9559,7 @@ function detailLayer(){
   }
   else if(dOpen.kind==='avg7'){
     var ak=dOpen.key,am=AVG7META(ak);
-    title=am.l;sub='son 7 gün · gün gün';
+    title=am.l;sub='bu hafta · pazartesiden bugüne';
     body=avg7Body(ak,am);
   }
   else if(dOpen.kind==='type'){
@@ -10847,9 +10858,9 @@ function wsumHTML(mon,fin){
   o+='</div>';
   /* beslenme */
   o+='<div class="wsec"><div class="wsech">BESLENME</div>'+
-    (w.nut.kcal!=null?'<div class="wsrow"><span>Kalori ort. (hedef '+ti(T.kcal)+')</span><b>'+ti(w.nut.kcal)+'</b></div>'+
+    (w.nut.kcal!=null?'<div class="wsrow"><span>Kalori ort. (hedef '+ti(weekAvg(mon,'kcal').t)+')</span><b>'+ti(w.nut.kcal)+'</b></div>'+
       '<div class="wsrow"><span>Hedefte geçen gün</span><b>'+w.nut.kIn+' / '+w.nut.kn+'</b></div>':'<div class="wsrow"><span>Kalori girilmedi</span></div>')+
-    (w.nut.p!=null?'<div class="wsrow"><span>Protein ort. (hedef '+T.protein+' g)</span><b>'+Math.round(w.nut.p)+' g</b></div>'+
+    (w.nut.p!=null?'<div class="wsrow"><span>Protein ort. (hedef '+ti(weekAvg(mon,'p').t)+' g)</span><b>'+Math.round(w.nut.p)+' g</b></div>'+
       '<div class="wsrow"><span>Protein tamam gün</span><b>'+w.nut.pIn+' / '+w.nut.pn+'</b></div>':'')+
   '</div>';
   /* en iyi / en zayıf */
