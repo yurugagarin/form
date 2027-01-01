@@ -2753,6 +2753,7 @@ var C={green:'#16a85a',amber:'#f4ad15',orange:'#ef5a1e',red:'#dc2626',blue:'#3b8
 var CH={green:'#5f9e78',amber:'#cf9a3c',orange:'#d1794e',red:'#c2695a',blue:'#7c9ec4',
         violet:'#9b8fc0',teal:'#5f9e96',pink:'#c48098',track:'#eee5d3'};
 
+/* v125 · 2 Oca: presler, lat pulldown ve makine row 6-10; kablo row ve preacher 8-12. Eski aralıklar PROGHIST'te. */
 /* v120 · 29 Ara: izolasyon ve makine hareketlerinde 15 üst sınırı 12'ye indi (8-12); yan kaldırış, face pull
    ve fly 10-15. Gerekçe CHANGES'te, eski aralıklar PROGHIST'te. */
 /* v79 · 29 Eyl: yan kaldırışlar 12-20/15-20 → 10-15 ve 12-15, face pull 15-20 → 12-15.
@@ -2762,16 +2763,16 @@ var PROGRAM={
   cardio:{label:'Kardiyo / yürüyüş',name:'Kardiyo',short:'Kardiyo',code:'KAR',color:C.teal,ex:[]},
   trav:{label:'Seyahat / izin',name:'Seyahat',short:'Seyahat',code:'SYH',color:''+THC.c4+'',ex:[]},
   gun1:{label:'İtiş · Göğüs / Omuz / Triceps',name:'İtiş',short:'İtiş',code:'İTİ',color:C.orange,ex:[
-    {n:'Eğik dambıl press',s:3,r:[8,12]},
-    {n:'Düz dambıl press',s:3,r:[8,12]},
-    {n:'Oturarak dambıl omuz press',s:3,r:[8,12]},
+    {n:'Eğik dambıl press',s:3,r:[6,10]},
+    {n:'Düz dambıl press',s:3,r:[6,10]},
+    {n:'Oturarak dambıl omuz press',s:3,r:[6,10]},
     {n:'Kablo yan kaldırış',s:3,r:[10,15]},          /* v97 · 23 Eki: 4 → 3 set */
     {n:'Kafa üstü triceps ekstansiyon',s:3,r:[8,12]},
     {n:'Halat pushdown',s:3,r:[8,12]}]},
   gun2:{label:'Çekiş · Sırt / Biceps',name:'Çekiş',short:'Çekiş',code:'ÇEK',color:C.blue,ex:[
-    {n:'Lat pulldown / Barfiks',s:4,r:[8,12]},
-    {n:'Makine row',s:3,r:[8,12]},
-    {n:'Oturarak kablo row',s:3,r:[10,12]},
+    {n:'Lat pulldown / Barfiks',s:4,r:[6,10]},
+    {n:'Makine row',s:3,r:[6,10]},
+    {n:'Oturarak kablo row',s:3,r:[8,12]},
     {n:'Face pull',s:3,r:[10,15]},
     {n:'Kablo curl',s:3,r:[8,12]},
     {n:'EZ bar curl',s:3,r:[8,12]}]},   /* v115 · 21 Ara: Eğik dambıl curl yerine (v114'teki tek kol preacher aynı gün bırakıldı) */
@@ -2793,13 +2794,13 @@ var PROGRAM={
     {n:'Face pull',s:3,r:[10,15]},
     {n:'Tek kol kablo yan kaldırış',s:3,r:[10,15]},
     {n:'Kafa üstü triceps ekstansiyon',s:3,r:[8,12]},
-    {n:'Makine omuz press',s:3,r:[8,12]},
-    {n:'Dar tutuş bench / Dips',s:3,r:[8,12]},
-    {n:'Preacher curl',s:3,r:[10,12]}]},
+    {n:'Makine omuz press',s:3,r:[6,10]},
+    {n:'Dar tutuş bench / Dips',s:3,r:[6,10]},
+    {n:'Preacher curl',s:3,r:[8,12]}]},
   gun5:{label:'Üst Vücut + Karın',name:'Üst Vücut + Karın',short:'Üst/Karın',code:'ÜST',color:C.pink,ex:[
-    {n:'Lat pulldown / Barfiks',s:3,r:[8,12]},
-    {n:'Makine row',s:3,r:[8,12]},
-    {n:'Eğik dambıl press',s:3,r:[8,12]},
+    {n:'Lat pulldown / Barfiks',s:3,r:[6,10]},
+    {n:'Makine row',s:3,r:[6,10]},
+    {n:'Eğik dambıl press',s:3,r:[6,10]},
     {n:'Oturarak dambıl yan kaldırış',s:3,r:[10,15]},
     {n:'Kablo fly',s:3,r:[10,15]}]}
 };
@@ -2947,7 +2948,34 @@ var PROGHIST=[
           {n:'Makine row',s:3,r:[8,12]},
           {n:'Eğik dambıl press',s:3,r:[8,12]},
           {n:'Oturarak dambıl yan kaldırış',s:3,r:[10,15]},
-          {n:'Kablo fly',s:3,r:[12,15]}]}}
+          {n:'Kablo fly',s:3,r:[12,15]}]}},
+  /* 2 Oca öncesi — bileşik hareketler 8-12 */
+  {to:'2027-01-02',days:{
+    gun1:[{n:'Eğik dambıl press',s:3,r:[8,12]},
+          {n:'Düz dambıl press',s:3,r:[8,12]},
+          {n:'Oturarak dambıl omuz press',s:3,r:[8,12]},
+          {n:'Kablo yan kaldırış',s:3,r:[10,15]},
+          {n:'Kafa üstü triceps ekstansiyon',s:3,r:[8,12]},
+          {n:'Halat pushdown',s:3,r:[8,12]}],
+    gun2:[{n:'Lat pulldown / Barfiks',s:4,r:[8,12]},
+          {n:'Makine row',s:3,r:[8,12]},
+          {n:'Oturarak kablo row',s:3,r:[10,12]},
+          {n:'Face pull',s:3,r:[10,15]},
+          {n:'Kablo curl',s:3,r:[8,12]},
+          {n:'EZ bar curl',s:3,r:[8,12]}],
+    gun4:[{n:'Oturarak dambıl yan kaldırış',s:4,r:[10,15]},
+          {n:'Kablo curl',s:3,r:[8,12]},
+          {n:'Face pull',s:3,r:[10,15]},
+          {n:'Tek kol kablo yan kaldırış',s:3,r:[10,15]},
+          {n:'Kafa üstü triceps ekstansiyon',s:3,r:[8,12]},
+          {n:'Makine omuz press',s:3,r:[8,12]},
+          {n:'Dar tutuş bench / Dips',s:3,r:[8,12]},
+          {n:'Preacher curl',s:3,r:[10,12]}],
+    gun5:[{n:'Lat pulldown / Barfiks',s:3,r:[8,12]},
+          {n:'Makine row',s:3,r:[8,12]},
+          {n:'Eğik dambıl press',s:3,r:[8,12]},
+          {n:'Oturarak dambıl yan kaldırış',s:3,r:[10,15]},
+          {n:'Kablo fly',s:3,r:[10,15]}]}}
 ];
 /* d tarihinde o plan gününde yürürlükte olan hareket listesi.
    d verilmezse bugünkü (yani PROGRAM'daki) liste döner. */
@@ -2975,6 +3003,13 @@ function planLen(dt,d){return planEx(dt,d).length;}
    Uygulamanın kendi sürüm notları buraya GİRMEZ; onlar RELEASES'te ve
    yalnızca Daha → Uygulama ekranında görünür. */
 var CHANGES=[
+ {d:'2027-01-02',
+  t:'Presler ve sırt çekişleri 6-10, ağırlık artırma kuralı gevşetildi',
+  y:['SEBEP: 44 kg preste ilk set 12 tekrara ulaşıyor, sonraki setler yorgunlukla düşüyordu. Kural üç sette de 12 istediği için ağırlık artmıyordu.',
+     'YENİ 6-10: Eğik dambıl press, Düz dambıl press, Oturarak dambıl omuz press, Makine omuz press, Dar tutuş bench, Lat pulldown, Makine row. 8-12: Oturarak kablo row ve Preacher curl (10-12 idi).',
+     'YENİ KURAL (bileşik hareketler): ilk set üst sınıra ulaştı ve diğer setler en çok 2 tekrar geride → ağırlık artar. Örnek 10/9/8. İzolasyonda bütün setler üst sınırda şartı duruyor.',
+     'Dar tutuş bench: gözcü olmadığı için bütün setler RIR 2; son set yetersizliğe gitmiyor.',
+     'SET SAYILARI AYNI. 1 Oca dahil öncesi eski aralıklarla (PROGHIST) değerlendiriliyor.']},
  {d:'2026-12-29',
   t:'Tekrar aralıkları: 10-15 / 12-15 → 8-12 (izolasyon ve bacak makineleri)',
   y:['SEBEP: Kas büyümesi için 15 tekrar gerekmiyor; set tükenmeye yakın bitince 8 tekrar da 15 tekrar da benzer kas yapıyor. Yüksek tekrar daha çok yoruyor ve seti uzatıyor, ağır yük gücü daha çok artırıyor. Bu hareketlerde 15 için ayrı bir gerekçe de yoktu.',
@@ -3121,6 +3156,11 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2027-01-02',
+  t:'Preslerde 6-10 ve daha erken ağırlık artışı (v125)',
+  y:['Presler, lat pulldown ve makine row 6-10 tekrar. İlk sette 10, diğerlerinde en az 8 yapınca uygulama ağırlık artırmanı söylüyor; üç sette de üst sınır şartı bileşik hareketlerde kalktı.',
+     'Bileşik harekette %12’ye kadar sıçramada kademeli geçiş önerilmiyor, üç set de yeni kiloyla yapılıyor.',
+     'Dar tutuş bench’te gözcü olmadığı için bütün setler RIR 2.']},
  {d:'2027-01-01',
   t:'Ortalama için bugün ne kadar (v124)',
   y:['Köşedeki sayı artık haftanın toplam farkı değil, haftanın ortalaması hedefe gelsin diye o gün yemen gereken toplam: “bugün 30 g”. Bugün sayıldıysa yarını yazar.',
@@ -6967,10 +7007,10 @@ function incFor(name){var v=EXINC[name];return v||2.5;}
    yutulacak bir yük değil — tekrar 12'den 6'nın da altına düşer. Böyle
    durumlarda kademeli geçiş önerilir: ilk sette yeni kilo, kalan setlerde eski.
    Sonraki seans iki set yeni, sonra hepsi. */
-function stagedNote(from,to){
+function stagedNote(from,to,name){
   if(!from||to<=from)return '';
   var pct=(to-from)/from*100;
-  if(pct<8)return '';
+  if(pct<(name&&isComp(name)?12:8))return '';   /* v125: bileşikte 4 tekrarlık aralık %11'i taşır (44 → 48 doğrudan) */
   return ' Sıçrama büyük (%'+Math.round(pct)+') — ilk sette '+to+' kg, kalan setlerde '+
     from+' kg ile başla. Sonraki seans iki set '+to+', sonra üçü de.';
 }
@@ -7004,7 +7044,8 @@ var EXKIND={
      'f' (form kritik) sınıfına alındı: bütün setler RIR 2. Leg press makinede
      olduğu için 'c' kalıyor, orada sınıra gitmek güvenli. */
   'Squat / Hack squat':'f','Romanian deadlift':'f','Leg press':'c',
-  'Makine omuz press':'c','Dar tutuş bench / Dips':'c',
+  'Makine omuz press':'c',
+  'Dar tutuş bench / Dips':'f',          /* v125: gözcü yok — halter altında son set yetersizliğe gitmez */
   'Kablo yan kaldırış':'p','Oturarak dambıl yan kaldırış':'p','Tek kol kablo yan kaldırış':'p',
   'Kafa üstü triceps ekstansiyon':'i','Halat pushdown':'i','Face pull':'i',
   'Kablo curl':'i','Eğik dambıl curl':'i','Tek kol dambıl preacher curl':'i','EZ bar curl':'i','Hammer curl':'i','Preacher curl':'i',
@@ -7013,6 +7054,16 @@ var EXKIND={
 };
 var KINDN={c:'bileşik',i:'izolasyon',p:'korumalı',f:'form kritik'};
 function exKind(n){return EXKIND[n]||'i';}
+/* v125 · AĞIRLIK ARTIRMA ŞARTI — tek yer (_progression, sessVerdict, liveVerdict okur).
+   Bileşik harekette ilk set üst sınıra ulaştıysa ve diğerleri en çok 2 tekrar gerideyse tamam.
+   ESKİSİ üç sette de üst sınır istiyordu; setler arası yorgunluk yüzünden 12/10/9 yapan
+   haftalarca aynı kiloda kalıyordu. İzolasyonda sıçrama büyük (kablo 5 kg): orada hepsi şart. */
+function isComp(n){var k=exKind(n);return k==='c'||k==='f';}
+function topDone(name,at,hi,need){
+  if(!at.length||at.length<need)return false;
+  return at.every(function(s,i){return s.rep>=(isComp(name)&&i>0?hi-2:hi);});
+}
+function topRule(name,hi){return isComp(name)?'İlk sette '+hi+', diğerlerinde en az '+(hi-2)+' tekrar':'Bütün setlerde '+hi+' tekrar';}
 /* i. setin hedef RIR'ı (tot = o gün planlanan set sayısı) */
 function rirTgt(name,i,tot){
   var k=exKind(name),last=(i>=(tot||1)-1);
@@ -7158,7 +7209,6 @@ function _progression(name,dt,before){
   if(!sets.length)return null;
   var mx=Math.max.apply(null,sets.map(function(s){return s.kg;}));
   var atMax=sets.filter(function(s){return s.kg===mx;});
-  var topHit=atMax.filter(function(s){return s.rep>=e.r[1];}).length;
   var rir=avgRir(sets);
 
   /* aynı ağırlıkta üst üste kaç seans (deload seansları sayılmaz) */
@@ -7181,19 +7231,18 @@ function _progression(name,dt,before){
   if(rir!=null&&rir>=2.6&&!dl&&atMax.length>=e.s&&nearTop>=e.s)
     return {type:'up',why:'rir',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
       msg:'Ortalama RIR '+fx(rir,1)+' ve bütün setler '+(e.r[1]-2)+'+ tekrar — setler yetersizliğe uzak kaldı. <b>'+nx+' kg</b>’a çık.'+
-        stagedNote(mx,nx)};
+        stagedNote(mx,nx,name)};
 
-  /* Ağırlık artırma şartı: hedeflenen set sayısının TAMAMI aynı kiloda yapılmış VE
-     hepsi üst sınıra ulaşmış olmalı. */
-  if(atMax.length>=e.s&&topHit>=e.s){
+  /* Ağırlık artırma şartı: hedeflenen set sayısının TAMAMI aynı kiloda VE topDone(). */
+  if(topDone(name,atMax,e.r[1],e.s)){
     if(dl)return {type:'stall',why:'dl',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
       msg:'Bu hafta deload — ağırlığı koru, artırmayı gelecek haftaya bırak.'};
     return {type:'up',why:'top',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
-      msg:'Tüm setlerde '+e.r[1]+' tekrara ulaştın. <b>'+nx+' kg</b>’a çık. '+
+      msg:topRule(name,e.r[1])+' ✓ <b>'+nx+' kg</b>’a çık. '+
           'İlk seansta '+e.r[0]+' tekrarın altında kalman normal — '+
           Math.max(1,e.r[0]-2)+' tekrarın altına düşmediğin sürece devam et, '+
           'birkaç hafta içinde '+e.r[0]+'-'+e.r[1]+' aralığına tırmanırsın.'+
-          stagedNote(mx,nx)};
+          stagedNote(mx,nx,name)};
   }
 
   /* ---- TAKILMA MI, İLERLEME Mİ? ----
@@ -7214,7 +7263,7 @@ function _progression(name,dt,before){
             '</b> tekrar'+
             ((r0.e1!=null&&rN.e1!=null&&rN.e1-r0.e1>0.05)?' (tahmini 1RM '+fx(r0.e1,1)+' → '+fx(rN.e1,1)+')':'')+
             '. Aynı kiloda daha çok tekrar da progresif yüklenmedir — takılmadın. '+
-            'Bütün setlerde '+e.r[1]+' tekrarı gördüğünde '+nx+' kg’a geçersin.'};
+            topRule(name,e.r[1])+' gördüğünde '+nx+' kg’a geçersin.'};
 
     if(tr!=null&&tr<=-0.5)
       return {type:'ok',why:'rir',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
@@ -7244,7 +7293,7 @@ function _progression(name,dt,before){
     return Object.assign(base,{why:'flat',
       short:rising?'≡ '+mx+' kg · en iyi '+fx(bst.avg,1)+' aşılamadı':'≡ '+win.length+' seanstır '+mx+' kg, tekrar artmıyor',
       msg:wtxt+'. '+(rising?'Son seansta toparladın ama en iyiyi geçemedin. ':'<b>Bu pencerede tekrar artmıyor.</b> ')+
-          'Önce her sette '+e.r[1]+' tekrarı yakala, sonra '+nx+' kg’a geç.'});
+          topRule(name,e.r[1])+' olunca '+nx+' kg’a geç.'});
   }
   return null;
 }
@@ -7299,7 +7348,7 @@ function progressCard(){
         ?'Şu an artırılacak hareket yok — hepsi hedef tekrar aralığının içinde ilerliyor.'
         :'Antrenmanda kg × tekrar girmeye başladığında buraya öneriler düşecek.')+
       '<div style="margin-top:10px;font-size:12px;color:'+THC.c21+'">'+
-        '<b style="color:'+C.green+'">↑ Hazır</b> — bir hareketin tüm setlerinde hedef aralığın üst sınırına ulaştığında yeni ağırlığı önerir.<br>'+
+        '<b style="color:'+C.green+'">↑ Hazır</b> — bileşik harekette ilk set üst sınıra ulaşıp diğerleri en çok 2 tekrar geride kalınca, izolasyonda bütün setler üst sınıra ulaşınca yeni ağırlığı önerir.<br>'+
         '<b style="color:'+C.teal+'">✓ İlerliyor</b> — ağırlık aynı ama tekrarın ya da RIR’ın iyileşiyorsa takılma sayılmaz.<br>'+
         '<b style="color:'+C.amber+'">≡ Takıldı</b> — ancak ağırlık, tekrar ve RIR birlikte durduğunda uyarır (3 seans ya da 2 seans + 14 gün).'+
       '</div></div></div>';
@@ -7734,7 +7783,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v124 · 1 Oca 2027';
+var APPVER='v125 · 2 Oca 2027';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -13258,7 +13307,7 @@ function sessVerdict(name,sets0,date,W,eFb,curRange){
      Eğik dambıl press Üst gününde 8-12, İtiş gününde 6-10; 26 Ağu (Üst) seansının
      11/11/8'i İtiş'in 6-10'uyla okununca "üst sınırdaydın, artır" deniyordu.
      Karar ortalama tekrara değil _progression() ile aynı kurala bakar:
-     "tüm setler aynı kiloda VE hepsi üst sınırda". */
+     bütün setler aynı kiloda ve topDone(). */
   var pt=tgtFor(name,date)||eFb;if(!pt)return null;
   /* v79: aynı plan gününün seansıysa aralık BUGÜNKÜ programdan (bkz. _progression);
      set sayısı o seansın gününden kalır. */
@@ -13266,7 +13315,6 @@ function sessVerdict(name,sets0,date,W,eFb,curRange){
   var lo=pt.r[0],hi=pt.r[1],needSets=pt.s||sets.length;
   var kgMax=Math.max.apply(null,sets.map(function(s){return s.kg;}));
   var atMax=sets.filter(function(s){return s.kg===kgMax;});
-  var topHit=atMax.filter(function(s){return s.rep>=hi;}).length;
   var loHit=atMax.filter(function(s){return s.rep>=lo;}).length;
   var K=fkg(kgMax)+' kg';
   var miss=atMax.length<needSets?' ('+atMax.length+'/'+needSets+' set girilmiş)':'';
@@ -13285,10 +13333,10 @@ function sessVerdict(name,sets0,date,W,eFb,curRange){
     else{t='Kademeli geçiş — '+W.toLowerCase()+' '+nextN+' set '+fkg(stg.to)+' kg, kalanı '+fkg(stg.from)+' kg'+
       (nextN>=stg.need?' (yani hepsi)':'');c=C.teal;}
   }
-  else if(atMax.length>=needSets&&topHit>=needSets){
+  else if(topDone(name,atMax,hi,needSets)){
     var nx=nextWeight(kgMax,name);
-    t='Tüm setlerde '+hi+' tekrar ✓ — '+W.toLowerCase()+' <b>'+fkg(nx)+' kg</b>’a çık'+
-      (stagedNote(kgMax,nx)?' (sıçrama büyük: ilk sette '+fkg(nx)+', kalanlarda '+K+')':'');c=C.green;}
+    t=topRule(name,hi)+' ✓ — '+W.toLowerCase()+' <b>'+fkg(nx)+' kg</b>’a çık'+
+      (stagedNote(kgMax,nx,name)?' (sıçrama büyük: ilk sette '+fkg(nx)+', kalanlarda '+K+')':'');c=C.green;}
   else if(atMax.length&&loHit>=atMax.length){
     t=W+' '+K+'’da kal · hedef <b>'+goalRow(atMax,hi)+'</b> tekrar (her sette +1, tavan '+hi+')'+miss;c=C.teal;}
   else if(fresh&&lowRep!=null&&lowRep>=floor){
@@ -13350,10 +13398,10 @@ function liveVerdict(name,te,prev,pg){
       if(!s||s.kg==null||s.rep==null||s.kg!==mx)return;
       var ps=prev.sets[i];if(!ps||ps.kg!==mx)return;
       d+=s.rep-ps.rep;cn++;a.push(s.rep);b.push(ps.rep);});
-    var allTop=atMx.length&&atMx.every(function(s){return s.rep>=hi;});
+    var allTop=topDone(name,atMx,hi,1);
     var rows=cn?' ('+a.join('/')+' tekrar · geçen '+b.join('/')+')':'';
     if(plan!=null&&plan>pk&&!allTop){t='Bugün <b>'+K(plan)+'</b> önerilmişti, '+K(mx)+'’dasın'+rows+'.'+(left>0?' Sonraki sette '+K(plan)+' dene.':'');c=C.amber;}
-    else if(allTop){t='✓ '+atMx.length+' sette de '+hi+' tekrar — böyle biterse sonraki seans '+K(nextWeight(mx,name))+'’a çıkarsın.';c=C.green;}
+    else if(allTop){t='✓ '+a.join('/')+' tekrar — böyle biterse sonraki seans '+K(nextWeight(mx,name))+'’a çıkarsın.';c=C.green;}
     else if(cn&&d>0){t='↑ Geçen seansa göre +'+d+' tekrar'+rows+' — ilerliyorsun.';c=C.green;}
     else if(cn&&d===0){t='= Geçen seansla aynı'+rows+'.'+(left>0?' Kalan setlerde +1 tekrar zorla.':'');c=C.teal;}
     else if(cn){t='↓ Geçen seansa göre '+d+' tekrar'+rows+'.'+(left>0?' Dinlenmeyi biraz uzat, kalan setlerde geçen seansın tekrarını hedefle.':'');c=C.amber;}
@@ -13447,7 +13495,7 @@ function nyPanel(name){
   var baseKg=(pg&&pg.kg!=null)?pg.kg
     :((prev&&prev.sets.length)?Math.max.apply(null,prev.sets.map(function(s){return s.kg;})):null);
   var nxKg=(baseKg!=null)?nextWeight(baseKg,name):null;
-  var sNote=(baseKg!=null)?stagedNote(baseKg,nxKg):'';
+  var sNote=(baseKg!=null)?stagedNote(baseKg,nxKg,name):'';
   var o='<div class="nybox" id="nybox">'+
     '<button class="mx" data-a="nyclose" aria-label="Kapat">×</button>'+
     '<div class="nyhd"><h3>'+esc(name)+'</h3>'+
@@ -13471,7 +13519,7 @@ function nyPanel(name){
   }
 
   o+='<div class="nysec"><div class="nyk">KURAL</div><div class="nyt">'+
-    'Ağırlık ancak <b>bütün setlerde '+hi+' tekrara</b> ulaşınca artar. '+
+    'Ağırlık şu olunca artar: <b>'+topRule(name,hi)+'</b>. '+
     'Aralığın üstünü aşma — '+hi+' gördüğün yerde dur, sonraki seans '+inc+' kg ekle. '+
     'Yeni yükte tekrarların düşmesi normaldir; <b>'+floor+' tekrarın</b> (alt sınır − 2) '+
     'altına inmediğin sürece devam et. Altına inersen yük fazla, bir kademe geri in.'+
