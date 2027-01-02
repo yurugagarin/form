@@ -2753,6 +2753,8 @@ var C={green:'#16a85a',amber:'#f4ad15',orange:'#ef5a1e',red:'#dc2626',blue:'#3b8
 var CH={green:'#5f9e78',amber:'#cf9a3c',orange:'#d1794e',red:'#c2695a',blue:'#7c9ec4',
         violet:'#9b8fc0',teal:'#5f9e96',pink:'#c48098',track:'#eee5d3'};
 
+/* v126 · 2 Oca: yan kaldırışlar, face pull ve fly da 8-12 — programda 15 tekrar kalmadı. Aynı gün olduğu
+   için eski aralıkları PROGHIST'in 2 Oca kaydında duruyor. */
 /* v125 · 2 Oca: presler, lat pulldown ve makine row 6-10; kablo row ve preacher 8-12. Eski aralıklar PROGHIST'te. */
 /* v120 · 29 Ara: izolasyon ve makine hareketlerinde 15 üst sınırı 12'ye indi (8-12); yan kaldırış, face pull
    ve fly 10-15. Gerekçe CHANGES'te, eski aralıklar PROGHIST'te. */
@@ -2766,14 +2768,14 @@ var PROGRAM={
     {n:'Eğik dambıl press',s:3,r:[6,10]},
     {n:'Düz dambıl press',s:3,r:[6,10]},
     {n:'Oturarak dambıl omuz press',s:3,r:[6,10]},
-    {n:'Kablo yan kaldırış',s:3,r:[10,15]},          /* v97 · 23 Eki: 4 → 3 set */
+    {n:'Kablo yan kaldırış',s:3,r:[8,12]},          /* v97 · 23 Eki: 4 → 3 set */
     {n:'Kafa üstü triceps ekstansiyon',s:3,r:[8,12]},
     {n:'Halat pushdown',s:3,r:[8,12]}]},
   gun2:{label:'Çekiş · Sırt / Biceps',name:'Çekiş',short:'Çekiş',code:'ÇEK',color:C.blue,ex:[
     {n:'Lat pulldown / Barfiks',s:4,r:[6,10]},
     {n:'Makine row',s:3,r:[6,10]},
     {n:'Oturarak kablo row',s:3,r:[8,12]},
-    {n:'Face pull',s:3,r:[10,15]},
+    {n:'Face pull',s:3,r:[8,12]},
     {n:'Kablo curl',s:3,r:[8,12]},
     {n:'EZ bar curl',s:3,r:[8,12]}]},   /* v115 · 21 Ara: Eğik dambıl curl yerine (v114'teki tek kol preacher aynı gün bırakıldı) */
   /* v66 · 8 Eyl: Romanian deadlift çıkarıldı (bel ağrısı). Kaybedilen 3 set
@@ -2789,10 +2791,10 @@ var PROGRAM={
      İtiş'tekiyle aynı. Sıra da değişti: hareket 2. sıradan kablo bloğunun sonuna
      alındı, böylece kablo istasyonundaki üç hareket arka arkaya geliyor. */
   gun4:{label:'Omuz & Kol ⭐ (öncelik)',name:'Omuz & Kol',short:'Omuz/Kol',code:'OMZ',color:C.green,ex:[
-    {n:'Oturarak dambıl yan kaldırış',s:4,r:[10,15]},
+    {n:'Oturarak dambıl yan kaldırış',s:4,r:[8,12]},
     {n:'Kablo curl',s:3,r:[8,12]},                  /* v99 · 24 Eki: Hammer curl yerine (kablo) */
-    {n:'Face pull',s:3,r:[10,15]},
-    {n:'Tek kol kablo yan kaldırış',s:3,r:[10,15]},
+    {n:'Face pull',s:3,r:[8,12]},
+    {n:'Tek kol kablo yan kaldırış',s:3,r:[8,12]},
     {n:'Kafa üstü triceps ekstansiyon',s:3,r:[8,12]},
     {n:'Makine omuz press',s:3,r:[6,10]},
     {n:'Dar tutuş bench / Dips',s:3,r:[6,10]},
@@ -2801,8 +2803,8 @@ var PROGRAM={
     {n:'Lat pulldown / Barfiks',s:3,r:[6,10]},
     {n:'Makine row',s:3,r:[6,10]},
     {n:'Eğik dambıl press',s:3,r:[6,10]},
-    {n:'Oturarak dambıl yan kaldırış',s:3,r:[10,15]},
-    {n:'Kablo fly',s:3,r:[10,15]}]}
+    {n:'Oturarak dambıl yan kaldırış',s:3,r:[8,12]},
+    {n:'Kablo fly',s:3,r:[8,12]}]}
 };
 /* 26 Ağu 2026 — Üst Vücut gününden Halat pushdown, Kablo curl ve Cable crunch
    çıkarıldı. Gerekçe CHANGES dizisinde, rapora da her seferinde basılıyor.
@@ -3004,6 +3006,12 @@ function planLen(dt,d){return planEx(dt,d).length;}
    yalnızca Daha → Uygulama ekranında görünür. */
 var CHANGES=[
  {d:'2027-01-02',
+  t:'Yan kaldırışlar, face pull ve kablo fly 10-15 → 8-12',
+  y:['SEBEP: 15 tekrar yoruyor ve zaman alıyor; kas için 8-12’den iyi olduğunu gösteren bir kanıt yok. Yan kaldırışa özel yük karşılaştırması yapan çalışma da bulunamadı.',
+     'YENİ 8-12: Kablo yan kaldırış, Oturarak dambıl yan kaldırış, Tek kol kablo yan kaldırış, Face pull, Kablo fly. Programda 12’nin üstünde hedef kalmadı.',
+     'Kabloda bir sonraki kademe %20-25 artış olabilir: ilk set yeni kiloyla, kalan setler eskisiyle. Yeni kiloda 6 tekrarın altına inersen eski kiloya dön.',
+     'SET SAYILARI AYNI. 1 Oca dahil öncesi eski aralıklarla değerlendiriliyor.']},
+ {d:'2027-01-02',
   t:'Presler ve sırt çekişleri 6-10, ağırlık artırma kuralı gevşetildi',
   y:['SEBEP: 44 kg preste ilk set 12 tekrara ulaşıyor, sonraki setler yorgunlukla düşüyordu. Kural üç sette de 12 istediği için ağırlık artmıyordu.',
      'YENİ 6-10: Eğik dambıl press, Düz dambıl press, Oturarak dambıl omuz press, Makine omuz press, Dar tutuş bench, Lat pulldown, Makine row. 8-12: Oturarak kablo row ve Preacher curl (10-12 idi).',
@@ -3156,6 +3164,9 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2027-01-02',
+  t:'Programda 15 tekrar kalmadı (v126)',
+  y:['Yan kaldırışlar, face pull ve kablo fly da 8-12. 12 tekrarda dur.']},
  {d:'2027-01-02',
   t:'Preslerde 6-10 ve daha erken ağırlık artışı (v125)',
   y:['Presler, lat pulldown ve makine row 6-10 tekrar. İlk sette 10, diğerlerinde en az 8 yapınca uygulama ağırlık artırmanı söylüyor; üç sette de üst sınır şartı bileşik hareketlerde kalktı.',
@@ -7783,7 +7794,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v125 · 2 Oca 2027';
+var APPVER='v126 · 2 Oca 2027';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
