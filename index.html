@@ -3007,6 +3007,12 @@ function planLen(dt,d){return planEx(dt,d).length;}
    yalnızca Daha → Uygulama ekranında görünür. */
 var CHANGES=[
  {d:'2027-01-02',
+  t:'Ağırlık artırma şartı her harekette aynı, preslerde dinlenme 3 dk',
+  y:['ŞART: ilk set üst sınırda, diğer setler en çok 2 tekrar geride → ağırlık artar. 8-12 hareketlerde 12/10/10, 6-10 hareketlerde 10/8/8. İzolasyonda bütün setlerde 12 şartı kalktı; setler arası yorgunluk ağırlığı aylarca tutuyordu.',
+     'Büyük kademede (kablo 5 kg) yeni kilo önce 1. sette denenir, orada 6 tekrar çıkınca 2. set de geçer. Yeni kiloda 4 tekrarın altına düşen set eski kiloya döner.',
+     'DİNLENME: eğik press, düz press ve squat 2:30 → 3:00; makine row, kablo row ve makine omuz press 1:45 → 2:00. SEBEP: bench press’te 2 dakikada 3. setten sonra tekrar düşüyor, 3 dakikada ilk 3-4 set korunuyor. Kas için 90 saniyenin üstünde ölçülen bir fark yok.',
+     'HAREKETLER, TEKRAR ARALIKLARI VE SET SAYILARI AYNI.']},
+ {d:'2027-01-02',
   t:'Yan kaldırışlar, face pull ve kablo fly 10-15 → 8-12',
   y:['SEBEP: 15 tekrar yoruyor ve zaman alıyor; kas için 8-12’den iyi olduğunu gösteren bir kanıt yok. Yan kaldırışa özel yük karşılaştırması yapan çalışma da bulunamadı.',
      'YENİ 8-12: Kablo yan kaldırış, Oturarak dambıl yan kaldırış, Tek kol kablo yan kaldırış, Face pull, Kablo fly. Programda 12’nin üstünde hedef kalmadı.',
@@ -3165,6 +3171,11 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2027-01-02',
+  t:'Ağırlık artırmak için tek kural, göğüs presinde 3 dakika (v128)',
+  y:['Her harekette aynı: ilk sette üst sınır, diğerlerinde en çok 2 eksik. 8-12 hareketlerde 12/10/10, 6-10 hareketlerde 10/8/8. Eskiden curl, triceps, yan kaldırış gibi hareketlerde bütün setlerde 12 istiyordu. (Benim kararım: hesap ve 26 haftalık deneme.)',
+     'Eğik press, düz press ve squat dinlenmesi 2:30 → 3:00; row’lar ve makine omuz press 1:45 → 2:00. Araştırmada bench press’te 2 dakikada 3. setten sonra tekrar düşüyor, 3 dakikada ilk 3-4 set korunuyor.',
+     'Plandan fazla yaptığın set artık ağırlık artışını engellemiyor.']},
  {d:'2027-01-02',
   t:'Baştan sona denetim: boşuna durduran ve boşuna moral bozan kurallar (v127)',
   y:['Kabloda 20 → 25 kg gibi büyük adımlarda yeni kilo önce yalnız 1. sette denenir; orada 6 tekrar çıkınca bir set daha geçer. Eskiden bütün setler birden çıkıyor, tutmayınca hepsi geri iniyordu. (Benim kararım: hesap ve 26 haftalık deneme.)',
@@ -4303,21 +4314,21 @@ var FIG={
 };
 /* hareket → çizim + İngilizce arama adı */
 var EXMETA={
- 'Eğik dambıl press':['incline','incline dumbbell press','Sedye 30° eğik. Dambılları göğsün üst kısmından dikey yukarı it.',150],
- 'Düz dambıl press':['dbBench','flat dumbbell bench press','Dambılları göğüs hizasından yukarı it. Barbelle göre omuza daha nazik, hareket açıklığı daha geniş.',150],
+ 'Eğik dambıl press':['incline','incline dumbbell press','Sedye 30° eğik. Dambılları göğsün üst kısmından dikey yukarı it.',180],
+ 'Düz dambıl press':['dbBench','flat dumbbell bench press','Dambılları göğüs hizasından yukarı it. Barbelle göre omuza daha nazik, hareket açıklığı daha geniş.',180],
  'Oturarak dambıl omuz press':['ohp','seated dumbbell shoulder press','Sırt dik. Dambıllar kulak hizasından baş üstüne çıkar.',120],
  'Kablo yan kaldırış':['cableLat','cable lateral raise','Kabloyu vücudunun önünden çaprazla, kolu yana omuz hizasına aç. Omzunu yukarı kaldırma.',90],
  'Kafa üstü triceps ekstansiyon':['ohTri','overhead cable triceps extension','Halat başının arkasında, dirsekler sabit ve yukarıda; sadece ön kolu uzat.',90],
  'Halat pushdown':['pushdown','rope triceps pushdown','Dirsekler gövdene yapışık. Halatı aşağı it, en altta iki ucu dışa ayır.',90],
  'Lat pulldown / Barfiks':['pulldown','lat pulldown','Göğsü yukarı ver, barı köprücük kemiğine çek. Kolla değil dirsekle çek.',120],
- 'Makine row':['rowChest','chest supported machine row','Göğüs destekli row makinesi ya da oturarak makine row — hangisi boşsa. Ağırlığı karnına doğru çek, omuzları geriye sık. Bele yük binmez.',105],
- 'Oturarak kablo row':['rowSeat','seated cable row','Göğüs dik, kolu karnına çek, sonda kürek kemiklerini sık. Gövdeyi sallama.',105],
+ 'Makine row':['rowChest','chest supported machine row','Göğüs destekli row makinesi ya da oturarak makine row — hangisi boşsa. Ağırlığı karnına doğru çek, omuzları geriye sık. Bele yük binmez.',120],
+ 'Oturarak kablo row':['rowSeat','seated cable row','Göğüs dik, kolu karnına çek, sonda kürek kemiklerini sık. Gövdeyi sallama.',120],
  'Face pull':['facePull','face pull','Halatı yüz hizana çek, dirsekleri geriye ve yukarı aç. Duruşu düzeltir.',90],
  'EZ bar curl':['curlEZ','EZ bar curl','Sabit EZ bar, dış (geniş) kavrama. Dirsekler gövdenin yanında sabit; gövdeyle sallama yok. En altta kolu tam aç, en üstte sıkıp yavaş in.',90],
  'Tek kol dambıl preacher curl':['preacherDB','single arm dumbbell preacher curl','Eğik sehpanın sırtlığı preacher pedi olur: koltuk altın pedin üst kenarında, pazunun arkası pede yapışık. Kilitlemeden in, en altta zıplatma. Önce zayıf kol, sonra öbürü; kilo tek dambılın kilosu.',60],
  'Eğik dambıl curl':['curlIncline','incline dumbbell curl','Eğik sedyede kollar gövdenin gerisinde sarkar; biceps en gergin yerden çalışır.',90],
  'Kablo curl':['curlCable','cable biceps curl','Alt makara, dirsek gövdeye sabit. Kabloda gerginlik hiç kaybolmaz.',90],
- 'Squat / Hack squat':['squat','hack squat machine','Serbest squat formun oturmadıysa hack squat makinesiyle başla — öğrenmesi kolay, bel riski düşük.',150],
+ 'Squat / Hack squat':['squat','hack squat machine','Serbest squat formun oturmadıysa hack squat makinesiyle başla — öğrenmesi kolay, bel riski düşük.',180],
  'Romanian deadlift':['rdl','romanian deadlift','Dizler hafif bükülü ve sabit. Kalçanı geri it, barı bacak boyunca indir. Sırtı yuvarlama.',150],
  'Leg press':['legPress','leg press','Dizleri göğse doğru indir. Kalçan sedyeden kalkacak kadar derine inme.',120],
  'Leg curl':['legCurl','seated leg curl','Topuğu kalçana doğru çek. Oturarak makine varsa onu tercih et: arka bacak daha gergin çalışır. Makineyi değiştirirsen kiloyu yeniden ayarla.',90],
@@ -4325,7 +4336,7 @@ var EXMETA={
  'Ayakta calf raise':['calf','standing calf raise','Topuğu tam yukarı kaldır, aşağıda tam gerilmeye izin ver. Yarım tekrar yapma.',90],
  'Oturarak dambıl yan kaldırış':['latRaise','seated dumbbell lateral raise','Dik sedyede otur (momentum yapamazsın), kolları yana omuz hizasına aç. Ağırlık hafif olacak.',90],
  'Tek kol kablo yan kaldırış':['cableLat','single arm cable lateral raise','Tek kol, kolu yana omuz hizasına aç. Kası hissetmesi en kolay varyasyon.',60],
- 'Makine omuz press':['ohpMachine','machine shoulder press','Sabit yörünge. Formu düşünmeden ağırlığa yüklenebilirsin.',105],
+ 'Makine omuz press':['ohpMachine','machine shoulder press','Sabit yörünge. Formu düşünmeden ağırlığa yüklenebilirsin.',120],
  'Dar tutuş bench / Dips':['dips','triceps dips','Eller omuz genişliğinde, dirsekler gövdeye yakın. Dips yaparsan dik dur, öne eğilme.',120],
  'Skullcrusher':['skull','ez bar skullcrusher','Sırtüstü yat. Sadece dirsekten bükerek barı alnına indir; üst kolun sabit ve dik kalır.',90],
  'Preacher curl':['preacher','preacher curl','Kolları eğik pede yasla. Gövdeyle hile yapmanı fiziksel olarak engeller.',90],
@@ -4343,7 +4354,10 @@ var RESTDAY={'gun1|Kafa üstü triceps ekstansiyon':120};
    Hammer curl 60 → 90 sn: 15/11/8 · 15/12/9 · 15/15/10 (%40 düşüş); diğer biceps
    hareketleri 60-90 sn'de düşmüyor. Eğik dambıl press 120 → 150 sn (iki gün): Üst'te
    iki çekişten sonra 10/8/8 · 11/9/8 (%21); kullanıcı da uzun dinlenmede daha güçlü
-   kaldırdığını söylüyor. İkisi EXMETA'da değişti. */
+   kaldırdığını söylüyor. İkisi EXMETA'da değişti.
+   v128 — tekrarlar 6-10'a inince: eğik ve düz press, squat 150 → 180 sn; row'lar ve makine omuz press 105 → 120 sn.
+   DAYANAK: bench press'te 2 dk dinlenince ilk 2 set korunuyor, 3. setten sonra tekrar %8-29 düşüyor; 3 dk'da ilk
+   3-4 set korunuyor (Ratamess 2007). Kas için 90 sn üstünde ölçülebilir fark yok (Singer 2024); 3 dk güç ve 3. set için. */
 function restSec(name,dt){
   var d=dt||(cur?planOf(cur):null),o=d?RESTDAY[d+'|'+name]:null;
   if(o)return o;
@@ -7206,16 +7220,17 @@ var EXKIND={
 };
 var KINDN={c:'bileşik',i:'izolasyon',p:'korumalı',f:'form kritik'};
 function exKind(n){return EXKIND[n]||'i';}
-/* v125 · AĞIRLIK ARTIRMA ŞARTI — tek yer (_progression, sessVerdict, liveVerdict okur).
-   Bileşik harekette ilk set üst sınıra ulaştıysa ve diğerleri en çok 2 tekrar gerideyse tamam.
-   ESKİSİ üç sette de üst sınır istiyordu; setler arası yorgunluk yüzünden 12/10/9 yapan
-   haftalarca aynı kiloda kalıyordu. İzolasyonda sıçrama büyük (kablo 5 kg): orada hepsi şart. */
-function isComp(n){var k=exKind(n);return k==='c'||k==='f';}
+/* AĞIRLIK ARTIRMA ŞARTI — tek yer (nextPlan, liveVerdict ve bütün yazılar buradan okur).
+   İlk set üst sınıra ulaştı ve plandaki diğer setler en çok 2 tekrar geride → ağırlık artar.
+   v125'te yalnız bileşik hareketlerde böyleydi; v128'den beri her harekette. NEDEN: izolasyonda bütün
+   setlerde 12 şartı, setler arası yorgunlukta ağırlığı aylarca tutuyordu (26 haftalık denemede ilk artış
+   ortalama 18. haftadaydı, şimdi 9. haftada). Büyük kademe (kablo 5 kg) ayrıca korunuyor: yeni kilo önce 1. sette (nextPlan).
+   Plandan fazla yapılan set şarta girmez; yorgun bir ek set artışı engellemesin. */
 function topDone(name,at,hi,need){
   if(!at.length||at.length<need)return false;
-  return at.every(function(s,i){return s.rep>=(isComp(name)&&i>0?hi-2:hi);});
+  return at.slice(0,need).every(function(s,i){return s.rep>=(i>0?hi-2:hi);});
 }
-function topRule(name,hi){return isComp(name)?'İlk sette '+hi+', diğerlerinde en az '+(hi-2)+' tekrar':'Bütün setlerde '+hi+' tekrar';}
+function topRule(name,hi){return 'İlk sette '+hi+', diğerlerinde en az '+(hi-2)+' tekrar';}
 /* i. setin hedef RIR'ı (tot = o gün planlanan set sayısı) */
 function rirTgt(name,i,tot){
   var k=exKind(name),last=(i>=(tot||1)-1);
@@ -7507,7 +7522,7 @@ function progressCard(){
         ?'Şu an artırılacak hareket yok — hepsi hedef tekrar aralığının içinde ilerliyor.'
         :'Antrenmanda kg × tekrar girmeye başladığında buraya öneriler düşecek.')+
       '<div style="margin-top:10px;font-size:12px;color:'+THC.c21+'">'+
-        '<b style="color:'+C.green+'">↑ Hazır</b> — bileşik harekette ilk set üst sınıra ulaşıp diğerleri en çok 2 tekrar geride kalınca, izolasyonda bütün setler üst sınıra ulaşınca yeni ağırlığı önerir.<br>'+
+        '<b style="color:'+C.green+'">↑ Hazır</b> — ilk set üst sınıra ulaşıp diğerleri en çok 2 tekrar geride kalınca yeni ağırlığı önerir.<br>'+
         '<b style="color:'+C.teal+'">✓ İlerliyor</b> — aynı kiloda tekrarın artıyor ya da aynı tekrar kolaylaşıyor.<br>'+
         '<b style="color:'+THC.c17+'">= Aynı seviye</b> — uyarı değil. Seanstan seansa 1 tekrar oynaması normal, kilo verirken gücü korumak iyi sonuç.<br>'+
         '<b style="color:'+C.amber+'">↓ Dikkat</b> — son 3 seansın ortalaması önceki en iyi dönemin %4’ten fazla altındaysa çıkar.'+
@@ -7943,7 +7958,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v127 · 2 Oca 2027';
+var APPVER='v128 · 2 Oca 2027';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -8105,7 +8120,8 @@ function sharesPrime(prev,next){
   return false;
 }
 function transSec(name,next){
-  return (sharesPrime(name,next)?Math.max(restSec(name),restSec(next)):restSec(next))+TRANS;
+  /* v128: toplam 3 dk'yı geçmez — kurulum sırasında da dinleniliyor; 3 dk'lık hareketlerde geçiş eskisi gibi 3:00 */
+  return Math.max(restSec(next),Math.min(180,(sharesPrime(name,next)?Math.max(restSec(name),restSec(next)):restSec(next))+TRANS));
 }
 function startRest(name,next){
   clearRest();
