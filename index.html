@@ -2373,6 +2373,7 @@ html.dark .dnavm.past .dnl span{color:#c9a463}
 .pqstat{border-radius:12px;padding:11px 13px;margin:2px 0 10px;font-size:12.5px;font-weight:600;line-height:1.5}
 .pqstat b{display:block;font-size:14px;font-weight:800;margin-bottom:2px}
 .pqstat span{color:#3a342c}
+.pqstat span b{display:inline;font-size:inherit;margin:0}
 html.dark .pqstat span{color:#eae4dd}
 .pqrow{padding:10px 0;border-top:1px solid #ece1cd}
 html.dark .pqrow{border-color:#36322c}
@@ -3164,6 +3165,16 @@ var CHANGES=[
    yüzden rapora BASILMAZ — rapor beslenme ve antrenman kaydıdır, yazılım
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
+ {d:'2027-01-02',
+  t:'Baştan sona denetim: boşuna durduran ve boşuna moral bozan kurallar (v127)',
+  y:['Kabloda 20 → 25 kg gibi büyük adımlarda yeni kilo önce yalnız 1. sette denenir; orada 6 tekrar çıkınca bir set daha geçer. Eskiden bütün setler birden çıkıyor, tutmayınca hepsi geri iniyordu. (Benim kararım: hesap ve 26 haftalık deneme.)',
+     'Yeni kiloda kalmak için 4 tekrar yeter, eskiden 6 idi. 4’ün altına düşen set olursa yalnız o set eski kiloya döner. (Benim kararım.)',
+     '“Takıldın” uyarısı artık yalnız son 3 seansın ortalaması önceki en iyi dönemin %4’ten fazla altındaysa çıkıyor. Eskiden güçlenirken bile çıkıyordu. “Geride kalan seans” da 1 tekrarlık oynamada çıkmıyor.',
+     'Uygulamanın dediğini yapıp kilo indirmek ya da yeni kiloyu denemek gerileme sayılmıyor.',
+     'Köşede yazan “bugün … kcal” kadar yiyince kalori puanı tam. Eskiden aynı sayı puan kırıyordu.',
+     'Aynı kilo ve tekrar kolaylaşınca “yoruluyorsun” deniyordu, tersiydi; düzeldi.',
+     'Hız yazısı hem “değişiklik gerekmiyor” hem “kas kaybı riski” diyordu. Hız haftada 0.7 kg’ı geçerse ne kadar fazla yiyebileceğin yazıyor.',
+     'Hareketler, tekrar aralıkları, set sayıları ve hedefler değişmedi. 2 Ocak’tan önceki puanlar aynı.']},
  {d:'2027-01-02',
   t:'Programda 15 tekrar kalmadı (v126)',
   y:['Yan kaldırışlar, face pull ve kablo fly da 8-12. 12 tekrarda dur.']},
@@ -4309,7 +4320,7 @@ var EXMETA={
  'Squat / Hack squat':['squat','hack squat machine','Serbest squat formun oturmadıysa hack squat makinesiyle başla — öğrenmesi kolay, bel riski düşük.',150],
  'Romanian deadlift':['rdl','romanian deadlift','Dizler hafif bükülü ve sabit. Kalçanı geri it, barı bacak boyunca indir. Sırtı yuvarlama.',150],
  'Leg press':['legPress','leg press','Dizleri göğse doğru indir. Kalçan sedyeden kalkacak kadar derine inme.',120],
- 'Leg curl':['legCurl','lying leg curl','Topuğu kalçana doğru çek. Oturarak makine varsa onu tercih et: arka bacak daha gergin çalışır. Makineyi değiştirirsen kiloyu yeniden ayarla.',90],
+ 'Leg curl':['legCurl','seated leg curl','Topuğu kalçana doğru çek. Oturarak makine varsa onu tercih et: arka bacak daha gergin çalışır. Makineyi değiştirirsen kiloyu yeniden ayarla.',90],
  'Leg extension':['legExt','leg extension','Oturarak bacağı düzleştir, tepede bir saniye sık. Ön bacak izolasyonu.',90],
  'Ayakta calf raise':['calf','standing calf raise','Topuğu tam yukarı kaldır, aşağıda tam gerilmeye izin ver. Yarım tekrar yapma.',90],
  'Oturarak dambıl yan kaldırış':['latRaise','seated dumbbell lateral raise','Dik sedyede otur (momentum yapamazsın), kolları yana omuz hizasına aç. Ağırlık hafif olacak.',90],
@@ -4875,7 +4886,10 @@ function travDays(){return keys().concat(Object.keys(S.plan||{}))
    - ağırlık geçen seansa göre arttıysa ve tahmini 1RM,
      eski ağırlıkla aralığın alt sınırında yapılan setin karşılığını geçiyorsa.
    Ağırlık artırıp tekrarın düşmesi ilerlemedir, eksiklik değil. */
-function evalEx(sets,tgt,prev){
+/* v127 (2 Oca'dan itibaren): yeni kiloda aralığın altında kalan set, en az NEW_MIN tekrarsa ve bir alt kademenin
+   alt sınırından güçlüyse etkili sayılır — uygulamanın "bu kiloda kal" dediği seans puan kaybettirmesin.
+   d verilmezse ya da eski günse kural eskisi gibi; geçmiş puanlar değişmez. */
+function evalEx(sets,tgt,prev,d){
   var f=(sets||[]).filter(function(s){return s.kg!=null&&s.rep!=null;});
   if(!f.length)return{state:'bos',vol:0,done:0,perf:0,up:false,label:'girilmedi',color:''+THC.c28+'',bg:''+THC.c50+''};
   var pmx=null;
@@ -4889,13 +4903,14 @@ function evalEx(sets,tgt,prev){
     vol+=s.kg*s.rep;
     var ok=(s.rep>=tgt.r[0]);
     if(!ok&&up&&bar!=null&&e1rm(s.kg,s.rep)>=bar)ok=true;
+    if(!ok&&d&&d>=V127&&tgt.n&&s.rep>=NEW_MIN&&e1rm(s.kg,s.rep)>=e1rm(Math.max(0,s.kg-incFor(tgt.n)),tgt.r[0]))ok=true;
     if(ok)inRange++;
   });
   var perf=f.length,need=tgt.s,st,label,color,bg;
   var below=f.filter(function(s){return s.rep<tgt.r[0];}).length;
   if(perf>=need&&inRange>=need){
     st='tam';
-    label=up?(below?'ağırlık arttı · aralığa dön':'tamamlandı · ağırlık arttı')
+    label=up?(below?'ağırlık arttı · aralığa tırman':'tamamlandı · ağırlık arttı')
             :(tgt.dl?'deload tamam':'tamamlandı');
     color=C.green;bg='rgba(22,168,90,.12)';}
   else if(perf>=need){st='yakin';label='setler tam · tekrar az';color=''+THC.c7+'';bg='rgba(90,168,50,.14)';}
@@ -5035,20 +5050,41 @@ function exCmp(name,d,dt,need){
   var mxB=Math.max.apply(null,b.map(function(s){return s.kg;}));
   var ra=0,rb=0;a.forEach(function(s){ra+=s.rep;});b.forEach(function(s){rb+=s.rep;});
   var tg=tgtFor(name,d),floor=Math.max(1,(tg?tg.r[0]:1)-2),st;
+  if(d>=V127)floor=Math.min(floor,NEW_MIN);              /* v127: yeni kiloda 4 tekrar yeter */
   if(mxA>mxB){
     var low=Math.min.apply(null,a.filter(function(s){return s.kg===mxA;}).map(function(s){return s.rep;}));
     st=(low>=floor||pct>=0.4)?'up':(pct<=-0.4?'down':'eq');
   }else st=pct>=0.4?'up':(pct<=-0.4?'down':'eq');
-  return {st:st,pct:pct,ref:ref,k:k,kg:mxA,kgRef:mxB,dKg:mxA-mxB,dRep:ra-rb};
+  /* v127: kademeli geçişte aynı ağır kiloya bir set daha geçtiyse (en az NEW_MIN tekrarla) ilerlemedir */
+  var atA=a.filter(function(s){return s.kg===mxA;}),atB=b.filter(function(s){return s.kg===mxB;}),dSet=0;
+  var mix=atA.length<a.length||atB.length<b.length;
+  if(d>=V127&&mxA===mxB&&atA.length>atB.length&&Math.min.apply(null,atA.map(function(s){return s.rep;}))>=floor){dSet=atA.length-atB.length;st='up';}
+  /* v127: uygulamanın dediğini yapmak gerileme sayılmaz.
+     - yeni kilo denendi, setlerin bir kısmı NEW_MIN tekrarı tuttu → aynı seviye, "denendi"
+     - plan o gün zaten geri inmeyi söylüyordu → aynı seviye, "plana göre"
+     np: hafif kilodaki setler üst sınırda bitmişse gerçek güç ölçülemez; kilo farkı da %15'ten büyükse
+     yüzde güç serisine girmez (10 kg × 1 → 5 kg × 12 kâğıt üstünde −%32 görünür, güç kaybı değildir). */
+  var nt='',np=false;
+  if(d>=V127){
+    var hiR=tg?tg.r[1]:12,lowS=mxA<mxB?a:b,okA=atA.filter(function(s){return s.rep>=floor;}).length;
+    np=Math.max(mxA,mxB)>Math.min(mxA,mxB)*1.15&&lowS.filter(function(s){return s.rep>=hiR;}).length*2>=lowS.length;
+    if(st!=='up'&&mxA>mxB&&okA){st='eq';nt=fkg(mxA)+' kg denendi · '+okA+' set tuttu';}
+    else if(st==='down'&&mxA===mxB&&atA.length>atB.length&&okA>=atB.length){st='eq';nt=fkg(mxA)+' kg’da bir set daha denendi';}
+    else if(st==='down'&&(mxA<mxB||(mxA===mxB&&atA.length<atB.length))){
+      var dp=dayPlan(name,d);
+      if(dp&&(dp.k==='back'||dp.k==='split'||dp.k==='cap')&&a.every(function(s,i){return s.kg>=dp.kg[Math.min(i,dp.kg.length-1)];})){st='eq';nt='plana göre geri inildi';}
+    }
+  }
+  return {st:st,pct:pct,ref:ref,k:k,kg:mxA,kgRef:mxB,dKg:mxA-mxB,dRep:ra-rb,dSet:dSet,mix:mix,nt:nt,np:np};
 }
 function fkg(v){return (v%1)?fx(v,1):String(v);}
 function sgp(v){return v==null?'—':((v>0?'+':'')+fx(v,1));}
 /* kıyas sonucunun ekrandaki adı — kısa (sh) hali liste satırları için */
 function cmpTxt(c,sh){
   if(!c)return {t:'',col:THC.c21};
-  if(c.st==='up')return {t:'↑ '+(c.dKg>0?'+'+fkg(c.dKg)+' kg':(c.dRep>0?'+'+c.dRep+' tekrar':'+'+fx(c.pct,1)+'%')),col:C.green};
-  if(c.st==='eq')return {t:sh?'= aynı':'= geçen seansla aynı',col:THC.c17};
-  if(c.st==='down')return {t:'↓ '+(c.dKg>0?fkg(c.kg)+' kg ağır geldi':(c.dKg<0?fkg(c.dKg)+' kg':(c.dRep<0?c.dRep+' tekrar':fx(c.pct,1)+'%'))),col:C.orange};
+  if(c.st==='up')return {t:'↑ '+(c.dSet>0?'+'+c.dSet+' set '+fkg(c.kg)+' kg’da':c.dKg>0?'+'+fkg(c.dKg)+' kg':(c.dRep>0?'+'+c.dRep+' tekrar':'+'+fx(c.pct,1)+'%')),col:C.green};
+  if(c.st==='eq')return {t:c.nt?'= '+c.nt:(sh?'= aynı':'= geçen seansla aynı'),col:THC.c17};
+  if(c.st==='down')return {t:'↓ '+(c.dKg>0?fkg(c.kg)+' kg ağır geldi':(c.dKg<0?fkg(c.dKg)+' kg':((c.dRep<0&&!c.mix)?c.dRep+' tekrar':fx(c.pct,1)+'%'))),col:C.orange};
   if(c.st==='part')return {t:c.n+' / '+c.need+' set',col:C.amber};
   if(c.st==='new')return {t:sh?'ilk seans':'ilk seans · kıyas yok',col:THC.c21};
   if(c.st==='dl')return {t:'deload',col:C.teal};
@@ -5065,6 +5101,8 @@ function tallyH(p){
    1 tekrar geride kalan seans da "Güçlü seans" çıkıyordu; 8 hareketin 5'i "İyi seans".
    Yeni etiket plandaki hareketlerin ↑ / = / ↓ dağılımından çıkar:
      (↑ − ↓) / kıyaslanan hareket ≥ 0.5 Güçlü · ≥ 0.25 İyi · > −0.25 Aynı seviye · altı Geride
+   v127 (2 Oca'dan itibaren): Geride için hareketlerin ortalaması da en az %1.5 düşmüş olmalı. Setlerde
+   1'er tekrar oynaması ölçüm payı; eski hâliyle güçlenen sporcu bile her 4 seansın birinde Geride görüyordu.
    Setlerin %80'i yapılmadıysa Eksik; deload haftasında Deload seansı (kıyas yok).
    Tamamlama yüzdesi (q) gün puanında kalıyor — orada ölçtüğü şey doğru: devamlılık. */
 function sessPerf(d,dt){
@@ -5078,7 +5116,7 @@ function sessPerf(d,dt){
     var c=exCmp(e.n,d,dt,te.s);c.n=e.n;o.rows.push(c);
     if(c.st==='up')o.up++;else if(c.st==='eq')o.eq++;else if(c.st==='down')o.dn++;
     else if(c.st==='new')o.nw++;else if(c.st==='part')o.part++;else if(c.st==='none')o.none++;
-    if(c.pct!=null){lg+=Math.log(1+c.pct/100);nc++;}
+    if(c.pct!=null&&!c.np){lg+=Math.log(1+c.pct/100);nc++;}
   });
   o.n=o.up+o.eq+o.dn;o.comp=o.need?o.done/o.need:0;
   o.avg=nc?(Math.exp(lg/nc)-1)*100:null;
@@ -5089,7 +5127,7 @@ function sessPerf(d,dt){
   else{var net=(o.up-o.dn)/o.n;o.net=net;
     if(net>=0.5){o.key='guclu';o.verdict='Güçlü seans';o.vcolor=C.green;}
     else if(net>=0.25){o.key='iyi';o.verdict='İyi seans';o.vcolor=''+THC.c7+'';}
-    else if(net>-0.25){o.key='ayni';o.verdict='Aynı seviye';o.vcolor=C.amber;}
+    else if(net>-0.25||(d>=V127&&o.avg!=null&&o.avg>-1.5)){o.key='ayni';o.verdict='Aynı seviye';o.vcolor=d>=V127?C.teal:C.amber;}
     else{o.key='geri';o.verdict='Geride kalan seans';o.vcolor=C.orange;}}
   return o;
 }
@@ -5110,7 +5148,7 @@ function _sessionEval(d,dt){
        Üst Vücut gününde yorgun yapılan seti, İtiş gününün dinlenmiş setiyle
        kıyaslayıp "ağırlık düşmüş" diyordu. */
     var p=prevSession(e.n,d,dt);
-    var ev=evalEx((r.ex||{})[e.n],tgtOn(e,d),p);
+    var ev=evalEx((r.ex||{})[e.n],tgtOn(e,d),p,d);
     vol+=ev.vol;                       /* hacim: plan dışı dahil — yapılan iş yapılmıştır */
     if(p){prevVol+=p.vol;hasPrev=true;}
     if(e.off){if(ev.state!=='bos')off++;return;}  /* kaliteye girmez */
@@ -5170,6 +5208,23 @@ function measDueOn(d){
   return {due:dd>=14,last:last,days:dd};
 }
 
+/* v127 · HAFTAYI DENGELEYEN SAYI — Bu Haftanın Ortalaması kartının köşesindeki değerin o günkü hâli:
+   haftanın önceki günlerinde eksik ya da fazla yenen, o günün hedefine eklenir (weekNeed ile aynı sınırlar).
+   Gün puanı ve kalori renkleri bunu da kabul eder; uygulama "bugün 1.540 ye" deyip 1.540 yiyene puan kırmasın.
+   Pazartesi ve V127 öncesi günlerde null: geçmiş puanlar değişmez. */
+function dayNeed(k,d){
+  if(d<V127||!NEEDLIM[k])return null;
+  var tk=AVG7META(k).tk,f=k,t=TG(d)[tk],s=0,n=0;
+  for(var x=monday(d);x<d;x=addD(x,1)){var v=D(x)[f];if(v==null)continue;s+=TG(x)[tk]-v;n++;}
+  if(!n||!t)return null;
+  var v2=Math.max(t*NEEDLIM[k][0],Math.min(t*NEEDLIM[k][1],t+s));
+  return k==='kcal'?Math.round(v2/10)*10:v2;
+}
+/* karbonhidrat/yağ günlük hedefin altında ama haftayı dengeleyen sayıya ulaştı mı ("18 g ye" deyip "40 g eksik" yazmasın) */
+function balOK(k,d,v,t){if(v==null||(k!=='c'&&k!=='f'))return false;var n=dayNeed(k,d);return n!=null&&n<t&&v>=n*.95;}
+/* kalori fazla mı — bütün kırmızı kalori renkleri buradan */
+function kcalOver(d,v){return v>Math.max(TG(d).kcal,dayNeed('kcal',d)||0)*1.08;}
+function kcalBal(d,v){var n=dayNeed('kcal',d),f=v/TG(d).kcal;return n!=null&&v>=n*.92&&v<=n*1.08&&f>=.85&&f<=1.15;}
 function dayScore(d){
   if(d>today())return null;
   if(S.startDate&&d<S.startDate)return null;
@@ -5199,6 +5254,7 @@ function dayScore(d){
   else{
     var f=r.kcal/T.kcal,fr,ss;
     if(f>=.92&&f<=1.08){fr=1;ss='hedefte · '+ti(r.kcal)+' / '+ti(T.kcal);}
+    else if(kcalBal(d,r.kcal)){fr=1;ss='haftayı dengeliyor · '+ti(r.kcal)+' / '+ti(dayNeed('kcal',d));}
     else if(f>=.85&&f<=1.15){fr=.6;ss=(f>1?'biraz aştın':'biraz düşük')+' · '+ti(r.kcal)+' / '+ti(T.kcal);}
     else {fr=.3;ss=(f>1?'hedefi aştın':'çok düşük — kas riski')+' · '+ti(r.kcal)+' / '+ti(T.kcal);}
     it.push({k:'kcal',l:'Kalori',max:SCW.kcal,p:SCW.kcal*fr,st:fr>=1?2:1,s:ss});
@@ -5595,8 +5651,13 @@ function paceStatus(){
     o.msg='Hedefe zamanında varmak için '+kcalOpen(need)+' gerekiyor; kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor — <b>'+gapK+' kcal</b> eksik. '+
       'Önce adım: günlük <b>+'+ti(stp)+'</b> (1000 adım ≈ '+KCAL_PER_1000_STEPS+' kcal). Yetmezse kaloriyi <b>'+ti(sug)+'</b>’a çek.';}
   else{o.type='fast';o.title='Plandan hızlı';
-    o.msg='Kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor, plan için '+kcalOpen(need)+' yeter — hedefe plandan önce varırsın. Değişiklik gerekmiyor.'+
-      (pj.r0>RATE_MAX?' Bilgi: haftada '+RATE_MAX+' kg’ın üstü kas kaybı riskini artırır.':'');}
+    /* v127: "değişiklik gerekmiyor" ile "kas kaybı riski" aynı cümlede çelişiyordu. Hız RATE_MAX'in üstündeyse ve
+       plana yetişmeye yer varsa ne kadar fazla yenebileceği yazılır; hedef kendiliğinden değişmez. */
+    var room=Math.floor((pj.r0-need)*KCAL_PER_KG/7/50)*50,ex0=Math.min(room,Math.max(100,Math.ceil((pj.r0-RATE_MAX)*KCAL_PER_KG/7/50)*50));
+    o.extra=(pj.r0>RATE_MAX&&ex0>=100&&si&&-si.slope>=RATE_MAX-.05)?ex0:0;   /* tartıdaki hız da yüksekse */
+    o.msg='Kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor, plan için '+kcalOpen(need)+' yeter — hedefe plandan önce varırsın. '+
+      (o.extra?'Ama haftada '+RATE_MAX+' kg’ın üstünde kas kaybı riski artar: günde yaklaşık <b>'+o.extra+' kcal</b> fazla yesen de plana yetişirsin.'
+        :'Değişiklik gerekmiyor.');}
   return o;
 }
 function hashS(t){var h=0;t=String(t);for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h;}
@@ -6196,8 +6257,7 @@ function weekRings(ds,mode){
     if(mode==='kcal'){
       if(r.kcal!=null){has=true;
         var f=r.kcal/T.kcal;
-        segs=[[Math.min(1,f),f<=1.08?CH.green:CH.red]];
-        if(f>1.08)segs=[[1,CH.red]];}
+        var kv=kcalOver(d,r.kcal);segs=kv?[[1,CH.red]]:[[Math.min(1,f),CH.green]];}
     }else{
       if(r.p!=null||r.c!=null||r.f!=null){has=true;
         var pk=(r.p||0)*4,ck=(r.c||0)*4,fk=(r.f||0)*9,tt=pk+ck+fk;
@@ -6439,12 +6499,13 @@ function dayCard(){
 
   function metric(id,key,label,unit,tgt,color,inv){
     var v=r[key],p=(v==null||!tgt)?0:clamp(v/tgt*100);
-    var col=(v==null)?''+THC.c39+'':(inv?(v<=tgt*1.08?color:C.red):(p>=100?color:p>=75?C.amber:C.orange));
+    var bal=balOK(key,cur,v,tgt);
+    var col=(v==null)?''+THC.c39+'':(inv?(kcalOver(cur,v)?C.red:color):((p>=100||bal)?color:p>=75?C.amber:C.orange));
     var hint;
     if(v==null)hint='—';
     else if(!tgt)hint=' ';
     else if(inv)hint=(v-tgt>0?'+':'')+ti(v-tgt)+' kcal';
-    else hint=v>=tgt?'hedef tamam':ti(tgt-v)+(unit?' '+unit:'')+' eksik';
+    else hint=v>=tgt?'hedef tamam':(bal?'haftaya göre tamam':ti(tgt-v)+(unit?' '+unit:'')+' eksik');
     return '<div class="'+(v!=null?'on':'')+'" style="--fc:'+(color||'var(--trn)')+'"><label>'+label+(tgt?'<span class="u">/ '+ti(tgt)+(unit?' '+unit:'')+'</span>':'')+'</label>'+
       '<input class="inp r" data-f="'+key+'" inputmode="decimal" value="'+(v==null?'':v)+'" placeholder="'+(tgt?ti(tgt):'0')+'">'+
       (tgt?'<div class="mbar"><i data-bar="'+key+'" style="width:'+p.toFixed(0)+'%;background:'+col+'"></i></div>':'')+
@@ -6595,16 +6656,15 @@ function macroBar(r){
 function exRow(e,r){
   var sets=(r.ex||{})[e.n]||[];
   var te=tgtOn(e,cur),count=Math.max(te.s,sets.length),exm=!!exmOf(cur);
-  var prev=exm?null:prevSess(e.n,cur),ev=evalEx(sets,te,prev);
+  var prev=exm?null:prevSess(e.n,cur),ev=evalEx(sets,te,prev,cur),pl=exm?null:dayPlan(e.n,cur);
   var boxes='';
   for(var i=0;i<count;i++){
     var s=sets[i]||{kg:null,rep:null};
-    var up=(i>0&&sets[i-1]&&sets[i-1].kg!=null)?sets[i-1]:null;
-    var ph=up||(prev&&prev.sets&&prev.sets[i]?prev.sets[i]:null);
+    var ph=phSet(i,sets,prev,pl);
     boxes+='<div class="setbox'+((s.kg!=null||s.rep!=null)?' filled':'')+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+
       '<input data-s="kg" inputmode="decimal" placeholder="'+(ph&&ph.kg!=null?ph.kg:'kg')+'" value="'+(s.kg==null?'':s.kg)+'">'+
       '<span class="x">×</span>'+
-      '<input data-s="rep" inputmode="numeric" placeholder="'+(ph&&ph.rep!=null?ph.rep:(e.r[0]+'-'+e.r[1]))+'" value="'+(s.rep==null?'':s.rep)+'">'+
+      '<input data-s="rep" inputmode="numeric" placeholder="'+(ph&&ph.rep!=null&&(s.kg==null||s.kg===ph.kg)?ph.rep:((ph&&ph.rr)||(e.r[0]+'-'+e.r[1])))+'" value="'+(s.rep==null?'':s.rep)+'">'+
       (function(){var tv=rirTgt(e.n,i,count),dv=rirDev(e.n,s.rir,i,count);
         return '<select class="rirsel'+(s.rir==null?' tgt':'')+'" data-s="rir" title="'+
           (dv?esc(dv.m):'Hedef RIR '+RIRL(tv)+' — '+esc(rirWhy(e.n)))+'"'+
@@ -6618,7 +6678,7 @@ function exRow(e,r){
   }
   var tr='';
   if(prev&&ev.vol>0){var p=(ev.vol-prev.vol)/prev.vol*100;
-    tr='<span style="color:'+(p>1?C.green:p<-1?C.orange:''+THC.c21+'')+'"><b>'+(p>0?'+':'')+p.toFixed(0)+'%</b> hacim</span>';}
+    tr='<span style="color:'+(p>1?C.green:(p<-1&&!ev.up)?C.orange:''+THC.c21+'')+'"><b>'+(p>0?'+':'')+p.toFixed(0)+'%</b> hacim</span>';}
   return '<div class="exrow" data-ex="'+esc(e.n)+'">'+
     '<div style="display:flex;gap:12px;align-items:flex-start">'+
       '<button class="thumb" data-a="fig" data-n="'+esc(e.n)+'" aria-label="'+esc(e.n)+' çizimini büyüt">'+figSVG(e.n)+'</button>'+
@@ -6632,21 +6692,14 @@ function exRow(e,r){
           return '<div class="rirsch" style="background:'+hexa(kc,.13)+';color:'+kc+'" title="'+esc(rirWhy(e.n))+'">'+
             KINDN[kk].toUpperCase()+' <i>· hedef RIR '+rirScheme(e.n,count)+'</i></div>';})()+
         (function(){var ju=justUp(e.n,cur,te);if(!ju)return '';
-          var jc=(ju.bad&&!ju.staged)?C.orange:C.teal;
+          var jc=ju.bad?C.orange:C.teal;
           return '<div class="jumpb" style="background:'+hexa(jc,.12)+';color:'+jc+'">'+
             '<b>Ağırlık arttı: '+ju.from+' → '+ju.to+' kg.</b> '+
-            ((ju.staged
-              ?'Kademeli geçiştesin — '+ju.staged.need+' setin <b>'+ju.staged.done+'</b> tanesi '+
-               ju.to+' kg’da, kalanı '+ju.from+' kg’da. Doğru yoldasın: sonraki seans '+
-               Math.min(ju.staged.need,ju.staged.done+1)+' set '+ju.to+', sonra hepsi.'
-              :ju.bad
-              ?'Ama '+ju.low+' tekrarda kaldın — hedefin ('+ju.lo+'-'+ju.hi+') 2 altı olan <b>'+ju.floor+
-               '</b> tekrarın da altı. Yük fazla, bir kademe geri in.'
-              :'Tekrarların düşecek, normal. <b>'+ju.floor+'</b> tekrarın altına inmediğin sürece sorun yok — '+
-               'birkaç hafta içinde '+ju.lo+'-'+ju.hi+' aralığına tırmanacaksın.'))+'</div>';})()+
+            (ju.bad?ju.low+' tekrara düşen sette '+ju.from+' kg’a dön, diğerleri kalsın.'
+              :'Tekrarın düşmesi normal. '+NEW_MIN+' tekrarın altına inmediğin sürece bu kiloda kal; '+ju.lo+'-'+ju.hi+' aralığına tırmanacaksın.')+'</div>';})()+
         (function(){if(exm)return '';var pg=progression(e.n,dtOf(cur)||planOf(cur),cur);if(!pg)return '';
           var col=pg.type==='up'?C.green:(pg.type==='ok'?C.teal:C.amber);
-          var tx=pg.type==='up'?'↑ ağırlığı '+pg.next+' kg yap':(pg.type==='ok'?(pg.short||'✓ ilerliyorsun'):(pg.short||'≡ '+pg.kg+' kg · takıldı'));
+          var tx=pgBadge(pg);
           return '<div style="margin-top:6px;display:inline-block;font-size:11.5px;font-weight:700;border-radius:7px;padding:4px 9px;background:'+hexa(col,.13)+';color:'+col+'">'+tx+'</div>';})()+
         '<div class="sets">'+boxes+'</div>'+
         '<div class="exft"><span data-vol>hacim <b>'+ti(ev.vol)+'</b> kg</span>'+
@@ -6696,7 +6749,7 @@ function weekTable(){
     return '<div class="c l">'+label+'<span style="color:'+THC.c28+';font-weight:600;margin-left:5px">'+ti(tgt)+unit+'</span></div>'+
       days.map(function(d,i){
         var v=vals[i],col=''+THC.c36+'',tg=tk?(TG(d)[tk]||tgt):tgt;   /* v90: o günün hedefi */
-        if(v!=null)col=inv?(v<=tg*1.08?C.green:C.red):(v>=tg?C.green:v>=tg*.75?''+THC.c32+'':C.orange);
+        if(v!=null)col=inv?(kcalOver(d,v)?C.red:C.green):(v>=tg?C.green:v>=tg*.75?''+THC.c32+'':C.orange);
         return '<div class="c'+(d===today()?' today':'')+'" style="color:'+col+';font-weight:'+(v!=null?700:400)+'">'+(v==null?'·':ti(v))+'</div>';
       }).join('')+
       '<div class="c avg">'+(av==null?'·':ti(av))+'</div>';
@@ -6952,7 +7005,8 @@ function programCard(){
         '<div class="d">'+esc(descOf(e.n))+'</div></div></div>';
     }).join('')+'</div>'+
     '<div style="padding:0 18px 16px;font-size:12.5px;color:'+THC.c21+'">'+
-      'Program günleri sırayla ilerler: Gün 1 → 2 → 3 → 4 → 5 → Gün 1. Hangi takvim gününde yaptığın önemli değil, sıra bozulmaz.'+
+      'Bu hafta: '+[0,1,2,3,4,5,6].map(function(i){var d=addD(monday(today()),i),k=planOf(d);
+        return GUN[pd(d).getDay()]+' '+(ORDER.indexOf(k)>=0?'<b>'+esc(PROGRAM[k].short)+'</b>':'dinlenme');}).join(' · ')+'.'+
     '</div></div>';
 }
 function openFig(name){
@@ -7013,18 +7067,104 @@ var EXINC={
    v81: Hammer curl EL BAŞINA yazılıyor (10 = her elde 10 kg), sonraki dambıl 12 → adım 2.
    Diğer dambıl hareketleri iki elin toplamı (36 = 2×18), adım 4 kalıyor. */
 function incFor(name){var v=EXINC[name];return v||2.5;}
-/* Kademe sabit olduğu için hafif ağırlıklarda sıçrama oransal olarak devleşiyor:
-   36 kg dambılda 4 kg artış %11, 20 kg kabloda 5 kg artış %25. Bu tek seferde
-   yutulacak bir yük değil — tekrar 12'den 6'nın da altına düşer. Böyle
-   durumlarda kademeli geçiş önerilir: ilk sette yeni kilo, kalan setlerde eski.
-   Sonraki seans iki set yeni, sonra hepsi. */
-function stagedNote(from,to,name){
-  if(!from||to<=from)return '';
-  var pct=(to-from)/from*100;
-  if(pct<(name&&isComp(name)?12:8))return '';   /* v125: bileşikte 4 tekrarlık aralık %11'i taşır (44 → 48 doğrudan) */
-  return ' Sıçrama büyük (%'+Math.round(pct)+') — ilk sette '+to+' kg, kalan setlerde '+
-    from+' kg ile başla. Sonraki seans iki set '+to+', sonra üçü de.';
+/* ============ v127 · SIRADAKİ SEANSIN PLANI — SET SET, TEK KAYNAK ============
+   nextPlan() son seansın setlerinden sıradaki seansın HER SETİ için kilo çıkarır. Antrenman kartı,
+   karar kutusu, pencere, özet ve rapor bunu okur; ○ ve +/− düğmeleri de bu kiloyu doldurur.
+   NEDEN: kademe sabit, hafif ağırlıkta sıçrama devleşiyor (20 kg kabloda 5 kg = %25). Eski kural yeni
+   kiloda 6 tekrarın altına düşünce bütün setleri eski kiloya gönderiyordu. Orada 12'ler zaten tamam
+   olduğu için ertesi hafta yine "artır" diyordu. Uygulamanın dediğini harfiyen yapan sporcuyla 26 haftalık
+   simülasyonda kablo yan kaldırış 20 ↔ 25 arasında her hafta gidip geldi, tek kol kablo hiç ilerlemedi.
+   ŞİMDİ:
+   · Sıçrama büyükse yeni kiloya önce yalnız İLK SET geçer, diğerleri eski kiloda kalır.
+   · O sette en az NEW_MIN tekrar çıkıyorsa orada KALINIR ve tırmanılır. (alt sınır − 2) tekrara
+     ulaşınca bir set daha geçer, sonunda hepsi. Bütün setleri geri gönderme yok.
+   · NEW_MIN'in altına düşen set tek başına eski kiloya döner, diğerleri kalır.
+   · Sıradaki kiloda yedeğiyle birlikte NEW_MIN + 1 tekrar beklenmiyorsa "artır" denmez (tek kol kablo 5 → 10).
+   NEW_MIN = 4 araştırma değil, karar: 8 ve altı tekrar kas için 8-12 ile benzer (Lopez 2021);
+   1-3 tekrarlık setler için böyle bir dayanak yok. */
+var NEW_MIN=4,RETRY_SS=4,V127='2027-01-02';
+/* yan kaldırışta kolun kendi ağırlığı da kaldırılıyor (ele indirgenmiş, kol başına ~2 kg) */
+var ARMKG={'Oturarak dambıl yan kaldırış':4,'Kablo yan kaldırış':2,'Tek kol kablo yan kaldırış':2};
+/* s setinden sonra `to` kiloda ilk sette çıkması beklenen tekrar (Epley; RIR yedek tekrar sayılır, yazılmamışsa hedef 2) */
+function predRep(s,to,name){
+  var a=ARMKG[name]||0,rr=s.rir==null?2:(s.rir===3?3.5:(s.rir===0?.5:s.rir));
+  return 30*((s.kg+a)*(1+(s.rep+rr)/30)/(to+a)-1);
 }
+function maxKg(f){return f.length?Math.max.apply(null,f.map(function(s){return s.kg;})):null;}
+/* son RETRY_SS seansta bu kilo denenip 4 tekrar çıkmadıysa kaç tekrar çıktığı */
+function lastTry(hist,nx){
+  for(var i=hist.length-1;i>=0&&i>=hist.length-RETRY_SS;i--){
+    var a=hist[i].filter(function(s){return s.kg>=nx;});
+    if(a.length){var b=Math.max.apply(null,a.map(function(s){return s.rep;}));return b<NEW_MIN?b:null;}
+  }
+  return null;
+}
+/* geri inilecek kilo: bir kademe altı; arada kullanılmış daha yakın bir kilo varsa o */
+function prevLoad(hist,mx,name){
+  var inc=incFor(name);
+  for(var i=hist.length-1;i>=0;i--){var m=maxKg(hist[i]);if(m!=null&&m<mx)return Math.max(0,m,mx-inc);}
+  return Math.max(0,mx-inc);
+}
+/* k: up (artır) · stage (kademeli geçiş) · split (düşen set geri) · back (hepsi geri) · cap (üst sınırda, kademe erken) · keep
+   kg: set başına kilo · m: kaç set `to` kiloda · from: kalanların kilosu */
+function nextPlan(name,sets0,e,hist){
+  var f=wSets(sets0);if(!f.length||!e||!e.r)return null;
+  hist=hist||[];
+  var lo=e.r[0],hi=e.r[1],need=Math.max(1,e.s||f.length),adv=Math.max(NEW_MIN,lo-2);
+  var mx=maxKg(f),at=f.filter(function(s){return s.kg===mx;}),old=maxKg(f.filter(function(s){return s.kg<mx;}));
+  var n=Math.min(at.length,need),nx=nextWeight(mx,name),hold=0;
+  while(hold<n&&at[hold].rep>=NEW_MIN)hold++;
+  var o={name:name,lo:lo,hi:hi,need:need,adv:adv,mx:mx,nx:nx,n:n,at:at,
+    low:Math.min.apply(null,at.slice(0,n).map(function(s){return s.rep;}))};
+  function mk(k,to,m,from,why){
+    o.k=k;o.why=why||k;o.to=to;o.from=from;o.m=m;o.kg=[];
+    for(var i=0;i<need;i++)o.kg.push(i<m?to:from);
+    return o;}
+  if(n<need&&old!=null){                 /* iki kilo bir arada: ilk n set yeni kiloda */
+    if(hold<n)return mk(hold?'split':'back',mx,hold,old);
+    return o.low>=adv?mk('stage',mx,n+1,old,'adv'):mk('stage',mx,n,old,'hold');
+  }
+  var fb=prevLoad(hist,mx,name);
+  if(n<need)return mk('keep',mx,need,fb,'part');
+  var ra=avgRir(f),near=at.filter(function(s){return s.rep>=hi-2;}).length;
+  var top=topDone(name,at,hi,need),rr=!top&&ra!=null&&ra>=2.6&&near>=need;
+  if(top||rr){
+    o.p=predRep(at[0],nx,name);o.rir=ra;o.tried=lastTry(hist,nx);
+    if(o.tried==null&&o.p>=NEW_MIN+1)return mk('up',nx,o.p>=adv+2?need:1,mx,top?'top':'rir');
+    if(top)return mk('cap',mx,need,fb,o.tried!=null?'retry':'big');
+  }
+  if(hold<need)return mk(hold?'split':'back',mx,hold,fb);
+  return mk('keep',mx,need,fb,o.low>=lo?'in':'climb');
+}
+/* planın yazısı: "1. set 25 kg · 2. ve 3. set 20 kg" */
+function planTxt(pl){
+  var o=[],i=0,n=pl.kg.length;
+  while(i<n){var j=i;while(j+1<n&&pl.kg[j+1]===pl.kg[i])j++;
+    o.push((i===0&&j===n-1?(n>1?'bütün setler':'set'):(i===j?(i+1)+'. set':(j-i===1?(i+1)+'. ve '+(j+1)+'. set':(i+1)+'–'+(j+1)+'. set')))+
+      ' <b>'+fkg(pl.kg[i])+' kg</b>');i=j+1;}
+  return o.join(' · ');
+}
+/* kademeli geçişte yeni kilodaki setin tekrarı: karar metninde ve set satırında aynı */
+function newReps(pl){return NEW_MIN+'-'+Math.max(pl.adv,NEW_MIN+2);}
+function planMix(pl){return !!pl&&pl.kg.some(function(v){return v!==pl.kg[0];});}
+/* kararın bir cümlesi — W: 'Bugün' | 'Sonraki seans' */
+function planLine(pl,W){
+  var w=W.toLowerCase(),to=fkg(pl.to),mx=fkg(pl.mx)+' kg';
+  if(pl.k==='up'){
+    var head=pl.why==='rir'?'Setler kolay geldi (ortalama RIR '+fx(pl.rir,1)+')':topRule(pl.name,pl.hi)+' ✓';
+    return pl.m<pl.need?head+' — '+w+' '+planTxt(pl)+'. '+to+' kg’da '+newReps(pl)+' tekrar yeter'
+      :head+' — '+w+' <b>'+to+' kg</b>’a çık';}
+  if(pl.k==='stage')return pl.why==='adv'
+    ?to+' kg’da '+pl.low+' tekrar ✓ — '+w+' '+planTxt(pl)
+    :W+' '+planTxt(pl)+'. '+to+' kg’da '+pl.adv+' tekrar olunca '+(pl.m+1)+'. set de geçer';
+  if(pl.k==='split')return mx+'’da '+pl.low+' tekrara düşen set var — '+w+' '+planTxt(pl);
+  if(pl.k==='back')return mx+'’da '+pl.low+' tekrar çıktı, daha erken — '+w+' '+planTxt(pl);
+  if(pl.k==='cap')return topRule(pl.name,pl.hi)+' ✓ — '+w+' yine '+mx+'. '+(pl.why==='retry'
+      ?fkg(pl.nx)+' kg’da geçen sefer '+pl.tried+' tekrar çıktı, birkaç hafta sonra yine dene'
+      :fkg(pl.nx)+' kg için erken ('+capRep(pl)+'); indirişi 3 saniyeye yavaşlat');
+  return '';
+}
+function capRep(pl){var n=Math.floor(pl.p);return n<1?'orada tek tekrar bile zor':'orada en çok '+n+' tekrar çıkar';}
 function nextWeight(kg,name){
   var inc=incFor(name);
   return Math.round((kg+inc)*4)/4;
@@ -7040,8 +7180,9 @@ function RIRL(v){return v===0?'≤1':(v===3?'3+':String(v));}
    Her set aynı efora çalışılmaz. Bileşik hareketler seansın toparlanma
    bütçesini yer: ilk hareketi yetersizliğe götürürsen arkadan gelen 4-5
    hareket yarım kalır. İzolasyonda ise maliyet düşük, sona doğru sıfıra
-   inebilirsin. Yan kaldırışlar ayrı bir sınıf: küçük kas + rotator manşete
-   yakın; orada sürekli sıfıra inmek omuz ağrısının doğrudan sebebi.
+   inebilirsin. Yan kaldırışlar ayrı bir sınıf: 2 tekrar yedek bırakmak kası yetersizlik kadar
+   büyütüyor (Refalo 2024). Yetersizliğe gitmenin omzu ağrıttığını ölçen bir çalışma yok;
+   2'de bırakmak tedbir (v127'de düzeltildi, eskiden "doğrudan sebebi" yazıyordu).
 
    c = bileşik   → son set hariç RIR 2, son set ≤1
    i = izolasyon → ilk set RIR 2, kalanlar ≤1
@@ -7091,7 +7232,7 @@ function rirScheme(name,tot){
 function rirWhy(name){
   var k=exKind(name);
   if(isDeload(cur))return 'Deload — her seti RIR 3-4’te bırak, bu hafta yorulmak yok.';
-  if(k==='p')return 'Yan kaldırış: hiçbir seti sıfıra götürme. Omuz ağrısı buradan çıkar.';
+  if(k==='p')return 'Yan kaldırış: 2 tekrar kala bırak. Kas için son tekrara kadar gitmek şart değil; omuz için tedbir.';
   if(k==='f')return 'Form kritik: son tekrarlarda bel pozisyonu bozulur. Her seti 2’de bırak — '+
     'burada sınıra gitmenin kazancı yok, riski var.';
   if(k==='c')return 'Bileşik: erken setleri 2’de bırak, toparlanmayı seansın geri kalanına sakla.';
@@ -7109,8 +7250,7 @@ function rirDev(name,v,i,tot){
 }
 
 /* ============ AĞIRLIK YENİ ARTTI MI ============
-   Ağırlık artınca tekrar düşer, bu beklenen şey. Alarm çizgisi hedefin
-   2 tekrar altı: 12-15 hedefinde 10-11 normal, 9 ve altı yük fazla demek. */
+   Ağırlık artınca tekrar düşer, bu beklenen şey. Alarm çizgisi NEW_MIN (v127; eskisi alt sınır − 2). */
 function justUp(name,d,e){
   var f=(exOf(d)[name]||[]).filter(function(s){return s.kg!=null;});
   if(!f.length)return null;
@@ -7118,7 +7258,7 @@ function justUp(name,d,e){
   var pv=prevSess(name,d);if(!pv||!pv.sets.length)return null;
   var pk=Math.max.apply(null,pv.sets.map(function(s){return s.kg;}));
   if(!(mx>pk))return null;
-  var lo=e&&e.r?e.r[0]:8,floor=Math.max(1,lo-2);
+  var lo=e&&e.r?e.r[0]:8,floor=NEW_MIN;
   var reps=f.filter(function(s){return s.kg===mx&&s.rep!=null;}).map(function(s){return s.rep;});
   var low=reps.length?Math.min.apply(null,reps):null;
   var stg=stagedOf(f,pk,e&&e.s?e.s:f.length);
@@ -7233,88 +7373,96 @@ function _progression(name,dt,before){
   var days=dayDiff(firstAt,last),nx=nextWeight(mx,name);
   var dl=isDeload(before||td);
 
-  /* RIR KISAYOLU (v70'te daraltıldı): ortalama RIR 3+ tek başına artırma sebebi
-     değil — 8-12 hedefinde 8 tekrar + RIR 3 "önce tekrarı artır" demektir. Kısayol
-     artık yalnız bütün setler üst sınıra 2 tekrar kala ya da üstündeyken çalışır.
-     Eskiden aralığın altına yakınken de "artır" deyip aynı ekrandaki NE YAPMALI
-     kutusuyla ("kilonda kal") çelişiyordu. */
-  var nearTop=atMax.filter(function(s){return s.rep>=e.r[1]-2;}).length;
-  if(rir!=null&&rir>=2.6&&!dl&&atMax.length>=e.s&&nearTop>=e.s)
-    return {type:'up',why:'rir',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
-      msg:'Ortalama RIR '+fx(rir,1)+' ve bütün setler '+(e.r[1]-2)+'+ tekrar — setler yetersizliğe uzak kaldı. <b>'+nx+' kg</b>’a çık.'+
-        stagedNote(mx,nx,name)};
-
-  /* Ağırlık artırma şartı: hedeflenen set sayısının TAMAMI aynı kiloda VE topDone(). */
-  if(topDone(name,atMax,e.r[1],e.s)){
-    if(dl)return {type:'stall',why:'dl',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
-      msg:'Bu hafta deload — ağırlığı koru, artırmayı gelecek haftaya bırak.'};
-    return {type:'up',why:'top',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
-      msg:topRule(name,e.r[1])+' ✓ <b>'+nx+' kg</b>’a çık. '+
-          'İlk seansta '+e.r[0]+' tekrarın altında kalman normal — '+
-          Math.max(1,e.r[0]-2)+' tekrarın altına düşmediğin sürece devam et, '+
-          'birkaç hafta içinde '+e.r[0]+'-'+e.r[1]+' aralığına tırmanırsın.'+
-          stagedNote(mx,nx,name)};
+  /* v127 — KARAR TEK YERDEN: nextPlan(). Burada yalnız adı ve açıklaması konur. */
+  var pl=nextPlan(name,sets,e,ss.slice(0,-1).map(function(d){return wSets(exOf(d)[name]);}));
+  function R(type,why,x){return Object.assign({type:type,why:why,kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,plan:pl},x);}
+  var pct=Math.round((nx-mx)/mx*100);
+  if(pl.k==='up'){
+    if(dl)return R('stall','dl',{msg:'Bu hafta deload — ağırlığı koru, artırmayı gelecek haftaya bırak.'});
+    return R('up',pl.why,{msg:(pl.why==='rir'?'Ortalama RIR '+fx(rir,1)+' ve bütün setler '+(e.r[1]-2)+'+ tekrar — setler yetersizliğe uzak kaldı. '
+        :topRule(name,e.r[1])+' ✓ ')+
+      (pl.m<pl.need
+        ?'Sıradaki kademe <b>'+fkg(nx)+' kg</b> (%'+pct+' fazla), bütün setler birden geçmez: '+planTxt(pl)+'. '+fkg(nx)+' kg’da '+newReps(pl)+
+          ' tekrar çıkması normal. '+pl.adv+' tekrara ulaşınca 2. set de geçer.'
+        :'<b>'+fkg(nx)+' kg</b>’a çık. Tekrarın düşmesi normal; orada kal ve '+e.r[0]+'-'+e.r[1]+' aralığına tırman. '+
+          NEW_MIN+' tekrarın altına düşen set olursa yalnız o sette '+fkg(mx)+' kg’a dön.')});
   }
+  if(dl)return null;
+  if(pl.k==='split'||pl.k==='back')
+    return R('stall','floor',{short:pl.k==='back'?'↓ Bu sefer '+fkg(pl.from)+' kg':'↓ Düşen sette '+fkg(pl.from)+' kg',
+      msg:planLine(pl,'Sonraki seans')+'. '+(pl.k==='back'?pl.hi+' tekrarları koru; birkaç hafta sonra yeniden denersin.'
+        :'Yalnız düşen set eski kiloda; diğerleri yeni kiloda kalıyor.')});
+  /* GERÇEK DÜŞÜŞ: tek seansın ±1 tekrarı değil, 3 seanslık ortalama (strDrop) */
+  var dr=strDrop(name,ss,e);
+  if(dr)return R('stall','drop',{drop:dr,short:'↓ son 3 seansta gücün düşük',
+    msg:'Son 3 seansın ortalaması bu harekette daha önceki en iyi dönemine göre <b>%'+fx(-dr.pct,0)+'</b> düşük (set başı yaklaşık '+fx(dr.reps,0)+
+      ' tekrar). Bu, günlük oynamadan büyük. Kiloyu artırma; uykuna, dinlenme süresine ve kalori açığına bak.'});
+  if(pl.k==='cap')return R('ok','cap',{short:'✓ üst sınır tamam · '+fkg(nx)+' kg için erken',
+    msg:topRule(name,e.r[1])+' ✓ '+(pl.why==='retry'?'Son denemende '+fkg(nx)+' kg’da '+pl.tried+' tekrar çıktı. '+fkg(mx)+' kg’da birkaç hafta daha kal, sonra yine denersin.'
+      :'Sıradaki kademe '+fkg(nx)+' kg (%'+pct+' fazla), '+capRep(pl)+'. '+fkg(mx)+
+        ' kg’da kal: indirişi 3 saniyeye yavaşlat, tekrar yine '+pl.hi+'’yi geçmesin. Makinede küçük ek ağırlık varsa onu tak.'+
+        (predRep({kg:mx,rep:pl.hi,rir:3},nx,name)>=NEW_MIN+1?' '+pl.hi+' tekrardan sonra hâlâ 3+ kalıyorsa RIR’ı 3+ işaretle, uygulama ilk sette '+fkg(nx)+' kg’ı önerir.':''))});
+  if(pl.k==='stage')return R('ok','stage',{short:'↗ Kademeli geçiş · '+pl.m+'/'+pl.need+' set '+fkg(pl.to)+' kg’da',
+    msg:'Kademeli geçiş: '+planTxt(pl)+'. '+(pl.why==='adv'?fkg(mx)+' kg’da '+pl.low+' tekrar çıktı, bir set daha geçiyor.'
+      :fkg(mx)+' kg’da '+pl.adv+' tekrar olunca '+(pl.m+1)+'. set de geçer. O zamana kadar geri dönmek yok.')});
 
-  /* ---- TAKILMA MI, İLERLEME Mİ? ----
-     v70: kıyas TOPLAM tekrarla değil SET BAŞI ortalamayla. Toplam, set sayısı değişince
-     (yarım seans, fazladan set) yanlış sonuç veriyordu. */
+  /* ---- AYNI KİLODA ÜST ÜSTE SEANSLAR ----
+     v127: "TAKILDIN" kalktı. Seanstan seansa 1 tekrar oynama ölçüm gürültüsü; simülasyonda haftada %0.4
+     güçlenen sporcu bile hareketlerinin %42'sinde "takıldı" görüyordu. Aynı seviye artık uyarı değil, bilgi.
+     Kilo verirken gücü korumak zaten hedef. Uyarı yalnız gerçek düşüşte (strDrop) ya da kilo verilmiyorken
+     8 seans artış yoksa çıkar. */
   if(streak>=3||(streak>=2&&days>=14)){
-    var run=stallRun(name,ss,streak,mx);
-    var r0=run[0],rN=run[run.length-1];
-    var repGain=rN.avg-r0.avg;
+    var run=stallRun(name,ss,streak,mx,e.s);
+    if(run.length<2)return null;
+    var r0=run[0],rN=run[run.length-1],repGain=rN.avg-r0.avg;
     var bi=0;for(var bq=1;bq<run.length;bq++)if(run[bq].avg>run[bi].avg)bi=bq;
-    var since=run.length-1-bi;
     var tr=rirTrend(name,ss);
-
-    if(repGain>0.01&&since<=1)
-      return {type:'ok',why:'rep',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
-        short:'✓ tekrar artıyor — ilerliyorsun',
-        msg:streak+' seanstır '+mx+' kg ama tekrarların artıyor: set başı <b>'+fx(r0.avg,1)+' → '+fx(rN.avg,1)+
-            '</b> tekrar'+
-            ((r0.e1!=null&&rN.e1!=null&&rN.e1-r0.e1>0.05)?' (tahmini 1RM '+fx(r0.e1,1)+' → '+fx(rN.e1,1)+')':'')+
-            '. Aynı kiloda daha çok tekrar da progresif yüklenmedir — takılmadın. '+
-            topRule(name,e.r[1])+' gördüğünde '+nx+' kg’a geçersin.'};
-
-    if(tr!=null&&tr<=-0.5)
-      return {type:'ok',why:'rir',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,
-        short:'✓ RIR düşüyor — ilerliyorsun',
-        msg:streak+' seanstır '+mx+' kg ama RIR düşüyor ('+fx(tr,1)+') — takılmadın, aynı yükte güçleniyorsun.'};
-    if(dl)return null;
-    var lowMx=Math.min.apply(null,atMax.map(function(s){return s.rep;}));
-    var flr=Math.max(1,e.r[0]-2);
-    /* v93 — MESAJ KURALIN BAKTIĞI PENCEREYİ GÖSTERİR. Kural: bu kilodaki en iyi set başı
-       tekrar (run[bi]) son 2 seans içinde değilse takıldı sayılır. Pencere = en iyiden
-       SONRAKİ seanslar. Eskiden "set başı 7.3 → 10.7" yazıp yanına "tekrar artmıyor"
-       diyordu: 7.3 ilk seans, 10.7 son seans — bir artış. Artık yalnız pencerede net
-       artış yoksa "tekrar artmıyor" yazılır; sıra değişen seans * ile işaretlenir. */
-    var bst=run[bi],win=run.slice(bi+1);
-    win.forEach(function(r){r.ord=!!ordInfo(r.d);});
-    run.forEach(function(r){if(r.ord==null)r.ord=!!ordInfo(r.d);});
-    var rising=win.length>=2&&win[win.length-1].avg>win[0].avg+0.01;
-    var stars=win.filter(function(r){return r.ord;}).map(function(r){return fdate(r.d);});
-    var wtxt=mx+' kg · son '+win.length+' seans set başı '+win.map(function(r){return fx(r.avg,1)+(r.ord?'*':'');}).join(' / ')+
-      ' · bu kilodaki en iyi '+fx(bst.avg,1)+' ('+fdate(bst.d)+') aşılamadı'+(stars.length?' · *'+stars.join(', ')+' sıra değişti':'');
-    var base={type:'stall',kg:mx,next:nx,streak:streak,days:days,last:last,rir:rir,avg:rN.avg,avg0:r0.avg,
-      run:run,bi:bi,win:win,best:bst,rising:rising,wtxt:wtxt};
-    if(lowMx<flr)
-      return Object.assign(base,{why:'floor',short:'↓ '+mx+' kg’da en düşük set '+lowMx+' — bir kademe geri in',
-        msg:wtxt+'. En düşük set '+lowMx+' tekrar — '+e.r[0]+'-'+e.r[1]+' hedefinin '+flr+' tekrarlık tabanının da altı. '+
-            'Bir kademe geri in, orada '+e.r[1]+' tekrarı sağlamlaştır.'});
-    return Object.assign(base,{why:'flat',
-      short:rising?'≡ '+mx+' kg · en iyi '+fx(bst.avg,1)+' aşılamadı':'≡ '+win.length+' seanstır '+mx+' kg, tekrar artmıyor',
-      msg:wtxt+'. '+(rising?'Son seansta toparladın ama en iyiyi geçemedin. ':'<b>Bu pencerede tekrar artmıyor.</b> ')+
-          topRule(name,e.r[1])+' olunca '+nx+' kg’a geç.'});
+    if(repGain>0.01&&run.length-1-bi<=1)
+      return R('ok','rep',{short:'✓ tekrar artıyor — ilerliyorsun',
+        msg:run.length+' seanstır '+fkg(mx)+' kg ama tekrarların artıyor: set başı <b>'+fx(r0.avg,1)+' → '+fx(rN.avg,1)+
+            '</b>. '+topRule(name,e.r[1])+' olunca '+fkg(nx)+' kg’a geçersin.'});
+    /* v127 DÜZELTME: yön tersti. RIR = sette geride kalan tekrar; aynı tekrarda RIR'ın ARTMASI kolaylaştığını gösterir. */
+    if(tr!=null&&tr>=0.5&&run.length>=2&&rN.avg>=run[run.length-2].avg-0.01)
+      return R('ok','rir',{short:'✓ aynı tekrar kolaylaştı — ilerliyorsun',
+        msg:'Aynı kilo ve tekrar bu sefer daha kolay geldi (RIR '+fx(tr,1)+' arttı) — güçleniyorsun.'});
+    var q=rateInfo(),cutNow=!q||q.slope<=-0.2,longFlat=!cutNow&&run.length>=8;
+    return R(longFlat?'stall':'ok','flat',{avg:rN.avg,avg0:r0.avg,run:run,bi:bi,win:[],best:run[bi],
+      short:'= '+run.length+' seanstır '+fkg(mx)+' kg, aynı seviye',
+      msg:run.length+' seanstır '+fkg(mx)+' kg, set başı '+fx(r0.avg,1)+' → '+fx(rN.avg,1)+' tekrar. '+
+        (longFlat?'Kilo vermediğin hâlde artış yok: uykuna, kalorine ve son setlerin eforuna bak.'
+          :'Seanstan seansa 1 tekrar oynaması normal.'+(cutNow?' Kilo verirken gücünü koruman iyi sonuç.':''))+
+        ' '+topRule(name,e.r[1])+' olunca '+fkg(nx)+' kg’a geç.'});
   }
   return null;
 }
+/* GERÇEK DÜŞÜŞ: son 3 seansın ortalaması, son 10 seansta daha önceki en iyi 3'lü ortalamadan %4'ten fazla düşük mü.
+   Ölçü setlerin tahmini 1RM ortalaması; tekrar bugünkü üst sınırda kesilir ki 15'ten 12'ye inen hedef düşüş sanılmasın.
+   %4 ≈ set başı 1.5 tekrar; seanstan seansa oynama (≈ ±1 tekrar) 3 seanslık ortalamada söner. */
+function strDrop(name,ss,e){
+  /* Karışık kiloda (kademeli geçiş, geri iniş) yalnız en ağır kilodaki setler; sıra yorgunluğu eşit olsun diye
+     her seanstan aynı sayıda set. Daha hafif kiloda üst sınırda biten seans gücü göstermez, sayılmaz. */
+  var hi=e.r[1],ref=0,w=ss.slice(-10).map(function(d){return wSets(exOf(d)[name]).slice(0,e.s);}).filter(function(f){return f.length;});
+  w.forEach(function(f){ref=Math.max(ref,maxKg(f));});
+  w=w.map(function(f){var m=maxKg(f),t=f.filter(function(s){return s.kg===m;});
+    return (m<ref&&t.filter(function(s){return s.rep>=hi;}).length*2>=t.length)?null:t;}).filter(Boolean);
+  var q=Math.min.apply(null,w.map(function(t){return t.length;}));
+  var y=w.map(function(t){return avgE1(t.slice(0,q).map(function(s){return {kg:s.kg,rep:Math.min(s.rep,hi)};}));});
+  var n=y.length;if(n<6)return null;
+  function m3(i){return (y[i]+y[i+1]+y[i+2])/3;}
+  var best=0;for(var i=0;i+3<=n-3;i++)best=Math.max(best,m3(i));
+  var pct=(m3(n-3)/best-1)*100;
+  return pct<=-4?{pct:pct,reps:Math.max(1,-pct/2.5)}:null;
+}
 /* ---- SERİ İÇİ DÖKÜM ----
-   Aynı kilodaki son N seansın tekrarları. v70: set başı ortalama da tutuluyor. */
-function stallRun(name,ss,streak,mx){
+   Aynı kilodaki son N seansın tekrarları. v70: set başı ortalama da tutuluyor.
+   v127: kademeli geçiş seansları (setlerin yalnız bir kısmı bu kiloda) girmez; her yeni set
+   ortalamayı düşürdüğü için "tekrar artmıyor" sanılıyordu. */
+function stallRun(name,ss,streak,mx,need){
   var out=[];
   for(var i=Math.max(0,ss.length-streak);i<ss.length;i++){
     var f=wSets(exOf(ss[i])[name]);
     var at=f.filter(function(s){return s.kg===mx;});
+    if(need&&at.length<need){out=[];continue;}
     var e1=sessE1(f),rs=at.reduce(function(a,s){return a+s.rep;},0);
     out.push({d:ss[i],sets:at.length,reps:rs,avg:at.length?rs/at.length:0,
       minRep:at.length?Math.min.apply(null,at.map(function(s){return s.rep;})):null,
@@ -7335,7 +7483,7 @@ function progressCard(){
      birleştirseydi antrenman ekranıyla çelişirdi: ekran "İtiş gününde 40 kg dene"
      derken özet başka bir sayı gösterirdi. Aynı hareket iki günde geçiyorsa iki
      satır çıkar ve hangi gün olduğu yazılır. */
-  var ups=[],stalls=[],oks=[],dmap={};
+  var ups=[],stalls=[],oks=[],same=[],dmap={};
   ORDER.forEach(function(dt){
     (PROGRAM[dt]?PROGRAM[dt].ex:[]).forEach(function(x){(dmap[x.n]=dmap[x.n]||[]).push(dt);});
   });
@@ -7347,10 +7495,10 @@ function progressCard(){
       /* v59: 'ok' eskiden tamamen gizleniyordu. Aynı kiloda tekrarını artıran
          hareket listeden düşüyor, ekranda hiç görünmüyordu — sanki takip
          edilmiyormuş gibi. Artık kendi grubu var. */
-      (p.type==='up'?ups:(p.type==='ok'?oks:stalls)).push([lbl,p]);
+      (p.type==='up'?ups:(p.type==='ok'?(p.why==='flat'||p.why==='cap'?same:oks):stalls)).push([lbl,p]);
     });
   });
-  if(!ups.length&&!stalls.length&&!oks.length){
+  if(!ups.length&&!stalls.length&&!oks.length&&!same.length){
     var tracked=Object.keys(EXTGT).filter(function(n){return exSessions(n).length;}).length;
     return '<div class="card"><div class="hd"><h2>Ağırlık Artırma</h2>'+
       '<span class="meta">'+(tracked?tracked+' hareket izleniyor':'veri bekleniyor')+'</span></div>'+
@@ -7360,33 +7508,34 @@ function progressCard(){
         :'Antrenmanda kg × tekrar girmeye başladığında buraya öneriler düşecek.')+
       '<div style="margin-top:10px;font-size:12px;color:'+THC.c21+'">'+
         '<b style="color:'+C.green+'">↑ Hazır</b> — bileşik harekette ilk set üst sınıra ulaşıp diğerleri en çok 2 tekrar geride kalınca, izolasyonda bütün setler üst sınıra ulaşınca yeni ağırlığı önerir.<br>'+
-        '<b style="color:'+C.teal+'">✓ İlerliyor</b> — ağırlık aynı ama tekrarın ya da RIR’ın iyileşiyorsa takılma sayılmaz.<br>'+
-        '<b style="color:'+C.amber+'">≡ Takıldı</b> — ancak ağırlık, tekrar ve RIR birlikte durduğunda uyarır (3 seans ya da 2 seans + 14 gün).'+
+        '<b style="color:'+C.teal+'">✓ İlerliyor</b> — aynı kiloda tekrarın artıyor ya da aynı tekrar kolaylaşıyor.<br>'+
+        '<b style="color:'+THC.c17+'">= Aynı seviye</b> — uyarı değil. Seanstan seansa 1 tekrar oynaması normal, kilo verirken gücü korumak iyi sonuç.<br>'+
+        '<b style="color:'+C.amber+'">↓ Dikkat</b> — son 3 seansın ortalaması önceki en iyi dönemin %4’ten fazla altındaysa çıkar.'+
       '</div></div></div>';
   }
   function row(n,p){
     var up=p.type==='up',okp=p.type==='ok';
-    var col=up?C.green:(okp?C.teal:C.amber);
+    var eqp=okp&&(p.why==='flat'||p.why==='cap'),col=up?C.green:(eqp?THC.c17:(okp?C.teal:C.amber));
     return '<div style="display:flex;gap:11px;align-items:flex-start;padding:11px 18px;border-top:1px solid '+THC.c48+'">'+
       '<span style="flex:none;width:26px;height:26px;border-radius:8px;background:'+hexa(col,.14)+';color:'+col+
-        ';font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center">'+(up?'↑':(okp?'✓':'≡'))+'</span>'+
+        ';font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center">'+(up?'↑':(eqp?'=':(okp?'✓':'↓')))+'</span>'+
       '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13.5px">'+esc(n)+
         '<span style="font-weight:600;color:'+THC.c28+';margin-left:7px">'+p.kg+' kg</span></div>'+
       '<div style="font-size:12px;color:'+THC.c17+';line-height:1.45;margin-top:2px">'+p.msg+'</div>'+
-      (p.type==='stall'?'<div style="max-width:420px">'+stallChart(p,'spc'+Math.abs(hashS(n)))+'</div>':'')+'</div>'+
-      (up?'<span class="chip" style="background:'+hexa(C.green,.14)+';color:'+C.green+';flex:none">'+p.next+' kg</span>':'')+
+      (p.why==='flat'?'<div style="max-width:420px">'+stallChart(p,'spc'+Math.abs(hashS(n)))+'</div>':'')+'</div>'+
+      (up?'<span class="chip" style="background:'+hexa(C.green,.14)+';color:'+C.green+';flex:none">'+fkg(p.next)+' kg</span>':'')+
     '</div>';
   }
   return '<div class="card"><div class="hd"><h2>Ağırlık Artırma</h2>'+
     '<span class="meta">'+[ups.length?ups.length+' hazır':'',oks.length?oks.length+' ilerliyor':'',
-      stalls.length?stalls.length+' takıldı':''].filter(Boolean).join(' · ')+'</span></div>'+
+      same.length?same.length+' aynı seviye':'',stalls.length?stalls.length+' dikkat':''].filter(Boolean).join(' · ')+'</span></div>'+
     ups.map(function(x){return row(x[0],x[1]);}).join('')+
     oks.map(function(x){return row(x[0],x[1]);}).join('')+
+    same.map(function(x){return row(x[0],x[1]);}).join('')+
     stalls.map(function(x){return row(x[0],x[1]);}).join('')+
     (ups.length?'<div style="padding:11px 18px;border-top:1px solid '+THC.c48+';font-size:12px;'+
       'color:'+THC.c21+';line-height:1.5"><b style="color:'+THC.c17+'">Ağırlık artınca tekrarın düşer — bu gerileme değil.</b> '+
-      'Yeni yükte hedef aralığın altında başlamak normal; birkaç hafta içinde tabanı yakalarsın. '+
-      'Yalnızca aralığın <b>2 tekrar</b> altına inersen yük fazladır, bir kademe geri in.</div>':'')+
+      'Yeni kiloda en az <b>'+NEW_MIN+' tekrar</b> çıkıyorsa orada kal ve tırman; altına düşen sette eski kiloya dön.</div>':'')+
   '</div>';
 }
 
@@ -7794,7 +7943,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v126 · 2 Oca 2027';
+var APPVER='v127 · 2 Oca 2027';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -8052,6 +8201,12 @@ function restBar(){
     '</div></div>';
 }
 
+/* hareketin tek satırlık durumu — telefon kartı ve masaüstü satırı */
+function pgBadge(pg){
+  if(pg.type==='up')return '↑ Bugün '+(planMix(pg.plan)?'1. set ':'')+fkg(pg.next)+' kg';
+  if(pg.why==='dl')return 'Deload — '+fkg(pg.kg)+' kg’da kal';
+  return pg.short||'✓ ilerliyorsun';
+}
 /* --- antrenman sekmesi: tek hareket --- */
 function gymWorkout(){
   var dt=planOf(cur),t=PROGRAM[dt],r=D(cur),TEX=planEx(dt,cur);
@@ -8089,17 +8244,16 @@ function gymWorkout(){
   /* v67: karar rozeti başka günün verisiyle üretilmez — o günün hattı yoksa çıkmaz.
      v70: rozet yalnız bugünden ÖNCEKİ seanslara bakar; bugünün yarım girilmiş setleri
      artık "takıldın" uyarısı üretmez. */
-  var ev=evalEx(sets,te,prev),pg=(prevX||exm)?null:progression(e.n,_dt,cur);
+  var ev=evalEx(sets,te,prev,cur),pg=(prevX||exm)?null:progression(e.n,_dt,cur),pl=(prevX||exm)?null:dayPlan(e.n,cur);
 
   var rows='',anyFilled=false;
   for(var i=0;i<cnt;i++){
     var st2=sets[i]||{kg:null,rep:null};
     var done=!!st2.d,filled=st2.kg!=null&&st2.rep!=null;
     if(filled)anyFilled=true;
-    /* öneri: önce bu seansın bir üstteki seti, yoksa geçen seansın aynı seti */
-    var up=(i>0&&sets[i-1]&&sets[i-1].kg!=null)?sets[i-1]:null;
-    var ph=up||(prev&&prev.sets[i]?prev.sets[i]:null);
-    var opts='<option value="">'+(ph&&ph.rep!=null?ph.rep:(e.r[0]+'-'+e.r[1]))+'</option>';
+    /* v127 öneri: bugünün planındaki kilo; plan yoksa üstteki set, o da yoksa geçen seansın aynı seti */
+    var ph=phSet(i,sets,prev,pl);
+    var opts='<option value="">'+(ph&&ph.rep!=null&&(st2.kg==null||st2.kg===ph.kg)?ph.rep:((ph&&ph.rr)||(e.r[0]+'-'+e.r[1])))+'</option>';
     for(var q=1;q<=30;q++)
       opts+='<option value="'+q+'"'+(st2.rep===q?' selected':'')+'>'+q+'</option>';
     rows+='<div class="gset'+(done?' done':'')+'" data-i="'+i+'">'+
@@ -8128,7 +8282,7 @@ function gymWorkout(){
       :'');
   }
   var hint=anyFilled
-    ? 'Boş bir sete <b>○</b> basarsan üstteki setin aynısını doldurur ve kronometreyi başlatır.'
+    ? 'Boş bir sete <b>○</b> basarsan soluk yazan kilo ve tekrarı doldurur, kronometreyi başlatır.'
     : 'Kilo ve tekrarı gir, sonra <b>○</b> ile seti bitir — <b>'+mmss(restSec(e.n))+'</b> kronometre otomatik başlar.';
 
   return pick+
@@ -8152,8 +8306,7 @@ function gymWorkout(){
        yerde aynı şeyi (bazen eskisini) söylüyordu. Artık kilo girilince tek söz
        sahibi karar kutusu (ŞU AN / SONUÇ). Rozet yalnız BUGÜN aşamasında. */
     (pg&&!sets.some(function(s){return s&&s.kg!=null;})?(function(){var pc=pg.type==='up'?C.green:(pg.type==='ok'?C.teal:C.amber);
-        var pt=pg.type==='up'?'↑ Bugün '+pg.next+' kg dene':(pg.type==='ok'?(pg.short||'✓ ilerliyorsun')
-          :(pg.why==='dl'?'Deload — '+pg.kg+' kg’da kal':(pg.why==='floor'?'↓ Bir kademe geri in':(pg.short||'≡ '+pg.kg+' kg · takıldı'))));
+        var pt=pgBadge(pg);
         return '<div class="gprog" style="background:'+hexa(pc,.13)+';color:'+pc+'">'+pt+'</div>';})():'')+
     (exm?'':prevSummary(prev,e,prevX,pg,te,_dt))+
     '<div class="gsets">'+rows+'</div>'+
@@ -8188,12 +8341,13 @@ function gymDay(){
   var r=D(cur),T=TG(cur);
   function fld(k,lbl,unit,tgt,col,inv){
     var v=r[k],p=(v==null||!tgt)?0:clamp(v/tgt*100);
-    var c2=v==null?''+THC.c39+'':(inv?(v<=tgt*1.08?col:C.red):(p>=100?col:p>=75?C.amber:C.orange));
+    var bal=balOK(k,cur,v,tgt);
+    var c2=v==null?''+THC.c39+'':(inv?(kcalOver(cur,v)?C.red:col):((p>=100||bal)?col:p>=75?C.amber:C.orange));
     var hint='';
     if(tgt){
       if(v==null)hint='—';
       else if(inv)hint=(v-tgt>0?'+':'')+ti(v-tgt)+' kcal';
-      else hint=v>=tgt?'hedef tamam':ti(tgt-v)+(unit?' '+unit:'')+' eksik';
+      else hint=v>=tgt?'hedef tamam':(bal?'haftaya göre tamam':ti(tgt-v)+(unit?' '+unit:'')+' eksik');
     }
     return '<div class="gfield'+(v!=null?' on':'')+'" style="--fc:'+(col||'var(--trn)')+'"><label>'+lbl+(tgt?'<span>/ '+ti(tgt)+(unit?' '+unit:'')+'</span>':(unit?'<span>'+unit+'</span>':''))+'</label>'+
       '<input class="ginp" data-f="'+k+'" inputmode="decimal" placeholder="'+(tgt?ti(tgt):'—')+'" value="'+(v==null?'':v)+'">'+
@@ -8387,7 +8541,7 @@ function lflPairs(){
     planEx(dt,d).forEach(function(e){
       var c=exCmp(e.n,d,dt,tgtOn(e,d).s);
       if(c.pct==null)return;
-      out.push({d:d,dt:dt,n:e.n,wk:weekIdx(d),lr:Math.log(1+c.pct/100),pct:c.pct,st:c.st});
+      out.push({d:d,dt:dt,n:e.n,wk:weekIdx(d),lr:c.np?0:Math.log(1+c.pct/100),pct:c.np?0:c.pct,st:c.st});
     });
   });
   _lf=out;return out;
@@ -8836,8 +8990,8 @@ function stallChart(pg,key){
   var vs=run.map(function(r){return r.avg;}),lo=Math.floor(Math.min.apply(null,vs))-1,hi=Math.ceil(Math.max.apply(null,vs))+1;
   function X(i){return PL+(n<2?0:i/(n-1))*(W-PL-PR);}
   function Y(v){return TP+(1-(v-lo)/(hi-lo))*(H-TP-BT);}
-  var col=C.amber,g='',w0=pg.bi+1;
-  if(w0<n){var xa=X(w0)-((W-PL-PR)/Math.max(1,n-1))/2+2,xb=W-PR+6;
+  var col=C.teal,g='',w0=pg.bi+1;
+  if(w0<n&&pg.win&&pg.win.length){var xa=X(w0)-((W-PL-PR)/Math.max(1,n-1))/2+2,xb=W-PR+6;
     g+='<rect x="'+xa.toFixed(1)+'" y="'+(TP-10)+'" width="'+(xb-xa).toFixed(1)+'" height="'+(H-TP-BT+10)+'" rx="6" fill="'+hexa(col,.14)+'"/>'+
       axTxt(xa+5,TP-1,'değerlendirilen','start',THC.c21);}
   [lo,Math.round((lo+hi)/2),hi].forEach(function(v){g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="'+THC.c44+'"/>'+axTxt(PL-5,Y(v)+3.5,v,'end');});
@@ -9486,7 +9640,7 @@ function avg7Body(k,m){
     rows.push({d:d,v:v,t:mt,pn:pn});
     if(v==null||pn)return;
     n++;vals.push(v);
-    var ok=m.inv?(v<=mt*1.08&&v>=mt*0.85):(m.kind==='trn'?v>=0.6:(m.kind==='sup'?v>0:v/mt>=0.95));
+    var ok=m.inv?((v<=mt*1.08||kcalBal(d,v))&&v>=mt*0.85):(m.kind==='trn'?v>=0.6:(m.kind==='sup'?v>0:v/mt>=0.95));
     if(ok)hit++;
   });
   var avg=vals.length?vals.reduce(function(a,b){return a+b;},0)/vals.length:null;
@@ -9513,7 +9667,7 @@ function avg7Body(k,m){
     var col=(v==null||x.pn)?''+THC.c39+''
       :(m.kind==='sup'?(v>0?m.c:''+THC.c34+'')
       :(m.kind==='trn'?(v>=0.85?C.green:(v>=0.6?C.amber:C.orange))
-      :(m.inv?((v<=x.t*1.08&&v>=x.t*0.85)?m.c:C.red):(v/x.t>=0.95?m.c:(v/x.t>=0.75?C.amber:C.orange)))));
+      :(m.inv?(((v<=x.t*1.08||kcalBal(x.d,v))&&v>=x.t*0.85)?m.c:C.red):(v/x.t>=0.95?m.c:(v/x.t>=0.75?C.amber:C.orange)))));
     var dl=(x.d===today());
     return '<div class="a7r'+(dl?' now':'')+'">'+
       '<div class="a7d">'+GUN[pd(x.d).getDay()].slice(0,3)+'<i>'+pd(x.d).getDate()+'</i></div>'+
@@ -10576,7 +10730,7 @@ function brkSave(){
 function brkPaint(){if(phone())gymPaint();else{zi('z-set',settings());refresh();}}
 var relOpen=null;
 function secApp(){
-  var list=RELEASES.slice().sort(function(a,b){return a.d<b.d?1:-1;});
+  var list=RELEASES.slice().sort(function(a,b){return a.d===b.d?0:(a.d<b.d?1:-1);});   /* aynı gün: dizideki sıra, yeni üstte */
   var _th=[['auto','Otomatik'],['light','Açık'],['dark','Koyu']];
   return pushCard()+'<div class="mfield" style="margin-bottom:14px"><label>Görünüm</label>'+
     '<div class="thsel">'+_th.map(function(x){
@@ -10811,7 +10965,7 @@ function wsPending(d,k,st){                /* k: dayScore kalemi */
   if(d!==today())return false;
   if(st===0)return true;
   var r=D(d),T=TG(d);
-  if(k==='kcal')return r.kcal!=null&&r.kcal<T.kcal*.92;
+  if(k==='kcal')return r.kcal!=null&&r.kcal<Math.min(T.kcal,dayNeed('kcal',d)||T.kcal)*.92;
   if(k==='prot')return r.p!=null&&r.p<T.protein*.97;
   if(k==='step')return r.st!=null&&r.st<T.steps*.97;
   return false;
@@ -10901,7 +11055,7 @@ function weekSummary(mon,wlRows){
   return {mon:mon,wk:wk,days:days,total:total,cats:cats,
     w:{now:wNow,prev:wPrev,d:dW,req:req,cn:wn,pace:pace,ts:ts0,te:cw?cw.te:null},
     str:{chg:wl?wl.chg:null,up:wl?wl.up:0,eq:wl?wl.eq:0,dn:wl?wl.dn:0,sess:weekProgress(mon),ups:ups,prs:prs},
-    nut:{kcal:avg(kc),kn:kc.length,kIn:hits('kcal','kcal',.92,1.08),
+    nut:{kcal:avg(kc),kn:kc.length,kIn:days.filter(function(d){var v=D(d).kcal,q=v!=null?v/TG(d).kcal:null;return q!=null&&((q>=.92&&q<=1.08)||kcalBal(d,v));}).length,
       p:avg(pr),pIn:hits('p','protein',.97),pn:pr.length},
     step:{avg:avg(st),hit:hits('st','steps',.97),n:st.length},
     T:TG(wEnd),
@@ -11313,7 +11467,7 @@ function gymNav(){
   if(exIdx>=TEX.length)exIdx=0;
   var dots='';
   for(var j=0;j<TEX.length;j++){
-    var ev2=evalEx((r.ex||{})[TEX[j].n],tgtOn(TEX[j],cur),prevSess(TEX[j].n,cur));
+    var ev2=evalEx((r.ex||{})[TEX[j].n],tgtOn(TEX[j],cur),prevSess(TEX[j].n,cur),cur);
     var cl=j===exIdx?'on':(ev2.state==='tam'?'ok':(ev2.state==='yakin'?'near':(ev2.state!=='bos'?'part':'')));
     dots+='<button class="gdot '+cl+'" data-a="goex" data-i="'+j+'" aria-label="'+(j+1)+'. hareket"></button>';
   }
@@ -11470,7 +11624,7 @@ function report(){
     ' (k='+fx(rqR.k,0)+' kcal/kg'+(rqR.brk?', '+rqR.brk+' gün planlı ara düşüldü':'')+')\n';
   var pjR=stR&&stR.pj;
   if(pjR&&pjR.ok){
-    var dsR={ok:'Yolunda, değişiklik yok',fast:'Plandan hızlı — değişiklik gerekmiyor',hold:'Planlı ara — öneri yok',goal:'Hedefe ulaşıldı'}[stR.type]||
+    var dsR={ok:'Yolunda, değişiklik yok',fast:'Plandan hızlı — '+(stR.extra?'günde yaklaşık '+stR.extra+' kcal fazla yense de plana yetişiliyor':'değişiklik gerekmiyor'),hold:'Planlı ara — öneri yok',goal:'Hedefe ulaşıldı'}[stR.type]||
       (stR.type==='slow'?'Yavaş — günde ~'+stR.gapK+' kcal açık eksik: önce günlük +'+stR.steps+' adım, yetmezse kalori '+stR.sug:stR.title);
     o+='Projeksiyon (42 gün, '+pjR.kcalT+' kcal): '+fx(pjR.goal,0)+' kg ≈ '+(pjR.eta?flong(pjR.eta.d):'bu kaloriyle ulaşılmıyor')+
       ' (bant '+(pjR.etaFast?fdate(pjR.etaFast.d):'—')+' – '+(pjR.etaSlow?fdate(pjR.etaSlow.d):'ulaşılmıyor')+') · plan bitişi '+fdate(pjR.planEnd)+
@@ -11579,7 +11733,7 @@ function report(){
           if(ar!=null)o+=' | ort.RIR '+fx(ar,1);
           if(isPR(x.n,d))o+=' | REKOR';
           if(!x.off){var cc=exCmp(x.n,d,dtOf(d),tgtOn(x,d).s);
-            if(cc.pct!=null)o+=' | geçen seansa göre '+cmpTxt(cc,true).t+' ('+sgp(cc.pct)+'%)';}
+            if(cc.pct!=null)o+=' | geçen seansa göre '+cmpTxt(cc,true).t+(cc.np?'':' ('+sgp(cc.pct)+'%)');}
           if(oiR&&oiR.by[x.n]&&oiR.by[x.n].d!==0)
             o+=' | SIRA: plan '+oiR.by[x.n].plan+'. → yapılan '+oiR.by[x.n].act+'. ('+(oiR.by[x.n].d<0?'öne alındı':'geriye kaldı')+')';
           o+='\n';
@@ -11605,17 +11759,19 @@ function report(){
       var pg=progression(nm,dt);if(!pg)return;
       var lb=(dts.length>1&&dt&&PROGRAM[dt])?nm+' · '+PROGRAM[dt].short:nm;
       var tail=(pg.rir!=null?' [ort.RIR '+fx(pg.rir,1)+']':'');
-      if(pg.type==='up')ups.push(lb+': '+pg.kg+' kg → '+pg.next+' kg'+tail);
-      else if(pg.type==='ok')okg.push(lb+': '+pg.kg+' kg, '+(pg.why==='rep'?'tekrarlar artıyor':'RIR düşüyor')+' — takılma değil'+tail);
-      else stalls.push(lb+': '+(pg.wtxt?pg.wtxt+(pg.why==='floor'?' · en düşük set tabanın altında, bir kademe geri in':(pg.rising?'':' · bu pencerede tekrar artmıyor'))
-        :pg.kg+' kg ('+pg.streak+' seanstır aynı)')+tail);
+      function pt(x){return planTxt(x).replace(/<\/?b>/g,'');}
+      if(pg.type==='up')ups.push(lb+': '+pg.kg+' kg → '+pg.next+' kg'+(planMix(pg.plan)?' (kademeli: '+pt(pg.plan)+')':'')+tail);
+      else if(pg.type==='ok')okg.push(lb+': '+pg.kg+' kg, '+({rep:'tekrarlar artıyor',rir:'aynı tekrar kolaylaştı (RIR arttı)',
+        cap:'üst sınırda, '+fkg(pg.next)+' kg için erken',stage:'kademeli geçiş ('+pt(pg.plan)+')'}[pg.why]||'aynı seviye, '+pg.streak+' seans')+tail);
+      else stalls.push(lb+': '+pg.kg+' kg, '+({floor:'düşen sette geri ('+pt(pg.plan)+')',drop:'son 3 seansın ortalaması önceki en iyi dönemin %'+(pg.drop?fx(-pg.drop.pct,0):'4')+' altında'}[pg.why]||
+        pg.streak+' seanstır artış yok')+tail);
     });
   });
   if(ups.length||stalls.length||okg.length){
     o+='## AĞIRLIK ARTIRMA DURUMU\n';
     if(ups.length)o+='Hazır:\n'+ups.map(function(x){return '- '+x+'\n';}).join('');
-    if(okg.length)o+='İlerliyor (aynı kilo, artan tekrar / azalan RIR):\n'+okg.map(function(x){return '- '+x+'\n';}).join('');
-    if(stalls.length)o+='Takıldı:\n'+stalls.map(function(x){return '- '+x+'\n';}).join('');
+    if(okg.length)o+='Devam (ilerliyor ya da aynı seviye; seanstan seansa 1 tekrar oynama normaldir):\n'+okg.map(function(x){return '- '+x+'\n';}).join('');
+    if(stalls.length)o+='Dikkat:\n'+stalls.map(function(x){return '- '+x+'\n';}).join('');
     o+='\n';
   }
   /* v69 — süreler artık GÜN BAZINDA ve son seansa göre.
@@ -13310,96 +13466,92 @@ function heroM(){
 function goalRow(atMax,hi){
   return atMax.map(function(s){return Math.min(hi,s.rep+1);}).join(' / ');
 }
-/* Bir seansın ardından ne yapılmalı. W = 'Bugün' | 'Sonraki seans'.
-   Hedef o seansın KENDİ gününden okunur (bkz. eski not aşağıda). */
-function sessVerdict(name,sets0,date,W,eFb,curRange){
-  var sets=wSets(sets0);if(!sets.length)return null;
-  /* KARAR O SEANSIN KENDİ GÜNÜNÜN HEDEFİNE göre verilir — bugünün hedefine göre DEĞİL.
-     Eğik dambıl press Üst gününde 8-12, İtiş gününde 6-10; 26 Ağu (Üst) seansının
-     11/11/8'i İtiş'in 6-10'uyla okununca "üst sınırdaydın, artır" deniyordu.
-     Karar ortalama tekrara değil _progression() ile aynı kurala bakar:
-     bütün setler aynı kiloda ve topDone(). */
+/* kararın okunacağı hedef: seans KENDİ gününün hedefiyle; aynı plan gününde aralık ya da set sayısı
+   değiştiyse bugünkü programdan (v79, v97). _progression ile aynı kural. */
+function planTgt(name,date,eFb,curRange){
   var pt=tgtFor(name,date)||eFb;if(!pt)return null;
-  /* v79: aynı plan gününün seansıysa aralık BUGÜNKÜ programdan (bkz. _progression);
-     set sayısı o seansın gününden kalır. */
-  if(curRange&&eFb&&(eFb.r[0]!==pt.r[0]||eFb.r[1]!==pt.r[1]))pt={n:pt.n,s:pt.s,r:eFb.r};
-  var lo=pt.r[0],hi=pt.r[1],needSets=pt.s||sets.length;
-  var kgMax=Math.max.apply(null,sets.map(function(s){return s.kg;}));
-  var atMax=sets.filter(function(s){return s.kg===kgMax;});
-  var loHit=atMax.filter(function(s){return s.rep>=lo;}).length;
-  var K=fkg(kgMax)+' kg';
-  var miss=atMax.length<needSets?' ('+atMax.length+'/'+needSets+' set girilmiş)':'';
-  /* Ağırlık o seansta YENİ mi artmıştı? Artmışsa aralığın altına düşmek beklenen
-     durumdur, hata değil. Eşik justUp() ile aynı: alt sınır − 2. */
-  var pp=prevSess(name,date);
-  var pk=(pp&&pp.sets.length)?Math.max.apply(null,pp.sets.map(function(s){return s.kg;})):null;
-  var fresh=(pk!=null&&kgMax>pk),floor=Math.max(1,lo-2);
-  var lowRep=atMax.length?Math.min.apply(null,atMax.map(function(s){return s.rep;})):null;
-  var stg=(pk!=null)?stagedOf(sets,pk,needSets):null;
-  var t,c;
-  if(stg&&!stg.complete){
-    var nextN=Math.min(stg.need,stg.done+1),lowS=Math.min.apply(null,stg.reps);
-    if(lowS<floor){t=fkg(stg.to)+' kg’da '+lowS+' tekrar, '+floor+' tabanının altı — '+W.toLowerCase()+' '+
-      fkg(stg.from)+' kg’da kal, '+hi+' tekrarı sağlamlaştır';c=C.orange;}
-    else{t='Kademeli geçiş — '+W.toLowerCase()+' '+nextN+' set '+fkg(stg.to)+' kg, kalanı '+fkg(stg.from)+' kg'+
-      (nextN>=stg.need?' (yani hepsi)':'');c=C.teal;}
-  }
-  else if(topDone(name,atMax,hi,needSets)){
-    var nx=nextWeight(kgMax,name);
-    t=topRule(name,hi)+' ✓ — '+W.toLowerCase()+' <b>'+fkg(nx)+' kg</b>’a çık'+
-      (stagedNote(kgMax,nx,name)?' (sıçrama büyük: ilk sette '+fkg(nx)+', kalanlarda '+K+')':'');c=C.green;}
-  else if(atMax.length&&loHit>=atMax.length){
-    t=W+' '+K+'’da kal · hedef <b>'+goalRow(atMax,hi)+'</b> tekrar (her sette +1, tavan '+hi+')'+miss;c=C.teal;}
-  else if(fresh&&lowRep!=null&&lowRep>=floor){
-    t=W+' '+K+'’da kal · hedef <b>'+goalRow(atMax,hi)+'</b> tekrar — '+lo+'-'+hi+' aralığına tırman';c=C.teal;}
-  else if(fresh){
-    t=K+' ağır geldi ('+lowRep+' tekrar, taban '+floor+') — '+W.toLowerCase()+' '+fkg(pk)+' kg’a dön, orada '+
-      hi+' tekrarı sağlamlaştır';c=C.orange;}
-  else{
-    t=W+' '+K+'’da kal · önce her sette '+lo+' tekrar: hedef <b>'+goalRow(atMax,hi)+'</b>';c=C.amber;}
-  return {t:t,c:c,lo:lo,hi:hi,kg:kgMax,floor:floor};
+  if(curRange&&eFb&&(eFb.r[0]!==pt.r[0]||eFb.r[1]!==pt.r[1]||eFb.s<pt.s))
+    pt={n:name,s:Math.min(pt.s,eFb.s),r:eFb.r};
+  return pt;
 }
-/* v70 — TEK KARAR: motorun (progression) kesin kararı varsa kutu onu söyler;
-   yoksa RIR kısayolunda rozet "artır", kutu "kal" diyordu. */
+function histSets(name,dt,before){
+  return exSessions(name,dt).filter(function(d){return d<before&&!isDeload(d);}).map(function(d){return wSets(exOf(d)[name]);});
+}
+/* v127 · BUGÜNÜN PLANI: her set için kilo. Karar kutusu, set satırlarındaki soluk sayı, ○ ve +/− bunu okur. */
+function dayPlan(name,d){
+  if(exmOf(d)||isDeload(d))return null;
+  var dt=dtOf(d)||planOf(d),pv=dt?prevSession(name,d,dt):null,e=null;if(!pv)return null;
+  planEx(dt,d).forEach(function(x){if(x.n===name)e=x;});if(!e)return null;
+  return nextPlan(name,pv.sets,planTgt(name,pv.date,e,true),histSets(name,dt,pv.date));
+}
+/* i. set için öneri: plana uyuyorsan plandaki kilo, uymuyorsan üstteki set; plan yoksa geçen seansın aynı seti.
+   Yeni kiloda 4 tekrarın altında kalındıysa sıradaki set eski kilo. */
+function phSet(i,sets,prev,pl){
+  var up=null,uj=i-1,pv=(prev&&prev.sets&&prev.sets[i])||null;
+  while(uj>=0&&!(sets[uj]&&sets[uj].kg!=null))uj--;
+  if(uj>=0)up=sets[uj];
+  function at(j){return pl.kg[Math.min(j,pl.kg.length-1)];}
+  if(pl&&(!up||up.kg===at(uj)||(uj>0&&up.kg===pl.from))){
+    var kg=at(i);
+    if(up&&up.rep!=null&&up.rep<NEW_MIN&&pl.from!=null)kg=pl.from;
+    if(up&&up.kg<kg)kg=up.kg;                   /* eski kiloya inildiyse orada kal */
+    return (up&&up.kg===kg)?up:{kg:kg,rep:(pv&&pv.kg===kg)?pv.rep:null,rr:(planMix(pl)&&kg===pl.to)?newReps(pl):null};
+  }
+  return up||pv;
+}
+/* Bir seansın ardından ne yapılmalı. W = 'Bugün' | 'Sonraki seans'.
+   v127: karar nextPlan()'dan gelir, burada yalnız cümlesi ve rengi var. */
+function sessVerdict(name,sets0,date,W,eFb,curRange){
+  var sets=wSets(sets0),pt=planTgt(name,date,eFb,curRange);if(!sets.length||!pt)return null;
+  var pl=nextPlan(name,sets,pt,histSets(name,dtOf(date),date)),t,c;
+  if(pl.k==='keep'){
+    t=W+' '+fkg(pl.mx)+' kg’da kal · hedef <b>'+goalRow(pl.at,pl.hi)+'</b> tekrar'+
+      (pl.why==='climb'?' — '+pl.lo+'-'+pl.hi+' aralığına tırman':' (her sette +1, en çok '+pl.hi+')')+
+      (sets.length<pl.need?' ('+sets.length+'/'+pl.need+' set girilmiş)':'');c=C.teal;
+  }else{t=planLine(pl,W);c=pl.k==='up'?C.green:((pl.k==='split'||pl.k==='back')?C.orange:C.teal);}
+  return {t:t,c:c,lo:pl.lo,hi:pl.hi,kg:pl.mx,floor:NEW_MIN,plan:pl};
+}
+/* v70 — TEK KARAR. v127: motor ve kutu aynı planı okuduğu için burada yalnız deload kaldı. */
 function pgOverride(v,pg,W){
-  if(!v||!pg)return v;
-  var K=fkg(v.kg)+' kg';
-  if(pg.type==='up'&&pg.why==='rir'){
-    v.t='Ortalama RIR '+fx(pg.rir,1)+' ve bütün setler '+(v.hi-2)+'+ tekrar — '+W.toLowerCase()+' <b>'+fkg(pg.next)+' kg</b>’a çık';v.c=C.green;}
-  else if(pg.type==='stall'&&pg.why==='dl'){
-    v.t='Deload haftası — '+K+'’da kal, her seti RIR 3-4’te bırak';v.c=C.amber;}
-  else if(pg.type==='stall'&&pg.why==='floor'){
-    v.t=pg.streak+' seanstır '+K+'’da en düşük set tabanın ('+v.floor+') altında — '+W.toLowerCase()+
-      ' bir kademe geri in, orada '+v.hi+' tekrarı sağlamlaştır';v.c=C.orange;}
+  if(v&&pg&&pg.type==='stall'&&pg.why==='dl'){
+    v.t='Deload haftası — '+fkg(v.kg)+' kg’da kal, her seti RIR 3-4’te bırak';v.c=C.amber;}
   return v;
 }
 /* ŞU AN — hedef set sayısı dolmadan, girilen setlere göre ara karar. */
 function liveVerdict(name,te,prev,pg){
   var all=(D(cur).ex||{})[name]||[];
   var fk=all.filter(function(s){return s&&s.kg!=null;}),f=wSets(all);
-  var lo=te.r[0],hi=te.r[1],floor=Math.max(1,lo-2),need=te.s,left=need-f.length;
+  var lo=te.r[0],hi=te.r[1],floor=NEW_MIN,need=te.s,left=need-f.length;
   var mx=Math.max.apply(null,fk.map(function(s){return s.kg;}));
   var atMx=f.filter(function(s){return s.kg===mx;});
   var low=atMx.length?Math.min.apply(null,atMx.map(function(s){return s.rep;})):null;
   var pk=(prev&&prev.sets.length)?Math.max.apply(null,prev.sets.map(function(s){return s.kg;})):null;
-  /* bugün için önerilen kilo: motor "artır" dediyse bir kademe üstü, "geri in" dediyse altı */
-  var plan=pk;
-  if(pg&&pg.type==='up')plan=pg.next;
-  else if(pg&&pg.why==='floor')plan=Math.max(0,pg.kg-incFor(name));
+  /* v127: bugünün planı (set set kilo) */
+  var pl=(pg&&pg.why==='dl')?null:dayPlan(name,cur),plan=pl?pl.kg[0]:pk;
+  var hv=pl?f.filter(function(s){return s.kg>=pl.to;}):[];
   function K(v){return fkg(v)+' kg';}
   var t,c;
   if(te.dl){t='Deload — '+K(mx)+', her seti RIR 3-4’te bırak. Bu hafta ağırlık kararı yok.';c=C.teal;}
   else if(pk==null){t='İlk kayıt: '+K(mx)+(low!=null?' × '+low:'')+'. Kalan setlerde aynı kiloyu koru — bu seans sonraki kararların ölçüsü olacak.';c=C.teal;}
+  else if(planMix(pl)&&(hv.length||!f.length)){
+    /* yeni kiloda yalnız bir kısım set var: o setler ayrı, kalanlar eski kiloda */
+    var hmin=hv.length?Math.min.apply(null,hv.map(function(s){return s.rep;})):null;
+    if(!hv.length){t='Plan: '+planTxt(pl);c=C.teal;}
+    else if(hmin<NEW_MIN){t=K(pl.to)+'’da '+hmin+' tekrar, daha erken. '+(left>0?'Kalan setlerde <b>'+K(pl.from)+'</b>’a dön.':'Sonraki seans '+K(pl.from)+'.');c=C.orange;}
+    else{var pvh=prev.sets.filter(function(s){return s.kg===pl.to;}).map(function(s){return s.rep;});
+      t='✓ '+K(pl.to)+' × '+hv.map(function(s){return s.rep;}).join(' / ')+(pvh.length?' (geçen '+pvh.join(' / ')+')':' yeter')+'.'+
+        (left>0?' Sıradaki set <b>'+K(pl.kg[Math.min(f.length,pl.kg.length-1)])+'</b>.':'');c=C.green;}
+  }
   else if(mx>pk){
     var stg=stagedOf(f,pk,need);
     if(low==null){t=K(mx)+' (geçen '+K(pk)+') — en az '+floor+' tekrar yapabiliyorsan yük uygun.';c=C.teal;}
-    else if(low<floor){t=K(mx)+'’da '+low+' tekrar — '+floor+' tabanının altı. '+(left>0?'Kalan setlerde '+K(pk)+'’a dön.':'Sonraki seans '+K(pk)+'’a dön.');c=C.orange;}
-    else if(stg){t='Kademeli geçiş: '+stg.done+' set '+K(stg.to)+'’da, en düşük '+low+' tekrar (taban '+floor+') — iyi gidiyor.';c=C.teal;}
-    else{t='✓ '+K(pk)+' → <b>'+K(mx)+'</b>. En düşük set '+low+' tekrar, taban '+floor+' — yük uygun'+(left>0?', kalan setlerde de '+K(mx):'')+'.';c=C.green;
-      if(plan!=null&&mx>plan){t+=' (Önerilen '+K(plan)+' idi — büyük sıçradın, tekrarları izle.)';c=C.amber;}}
+    else if(low<floor){t=K(mx)+'’da '+low+' tekrar, daha erken. '+(left>0?'Kalan setlerde <b>'+K(pk)+'</b>’a dön.':'Sonraki seans '+K(pk)+'’a dön.');c=C.orange;}
+    else if(stg){t='✓ '+stg.done+' set '+K(stg.to)+'’da, en düşük '+low+' tekrar — iyi gidiyor.';c=C.teal;}
+    else{t='✓ '+K(pk)+' → <b>'+K(mx)+'</b> × '+atMx.map(function(s){return s.rep;}).join(' / ')+' — yük uygun'+(left>0?', kalan setlerde de '+K(mx):'')+'.';c=C.green;
+      if(plan!=null&&mx>plan){t+=' Önerilen '+K(plan)+' idi; '+floor+' tekrarın altına düşersen dön.';c=C.amber;}}
   }
   else if(mx<pk){
-    if(plan!=null&&plan<pk&&mx<=plan){t='✓ '+K(mx)+'’a indin — burada her sette '+hi+' tekrarı sağlamlaştır.';c=C.teal;}
+    if(plan!=null&&plan<pk&&mx<=plan){t='✓ '+K(mx)+' — planlanan kilo. Hedef '+lo+'-'+hi+' tekrar.';c=C.teal;}
     else{t='Geçen seanstan hafif ('+K(pk)+' → '+K(mx)+').'+(left>0?' Zorlanmıyorsan kalan setlerde '+K(pk)+'’a dön.':'');c=C.amber;}
   }
   else{
@@ -13412,7 +13564,8 @@ function liveVerdict(name,te,prev,pg){
     var allTop=topDone(name,atMx,hi,1);
     var rows=cn?' ('+a.join('/')+' tekrar · geçen '+b.join('/')+')':'';
     if(plan!=null&&plan>pk&&!allTop){t='Bugün <b>'+K(plan)+'</b> önerilmişti, '+K(mx)+'’dasın'+rows+'.'+(left>0?' Sonraki sette '+K(plan)+' dene.':'');c=C.amber;}
-    else if(allTop){t='✓ '+a.join('/')+' tekrar — böyle biterse sonraki seans '+K(nextWeight(mx,name))+'’a çıkarsın.';c=C.green;}
+    else if(allTop){t=(pl&&pl.k==='cap')?'✓ '+a.join('/')+' tekrar. '+K(nextWeight(mx,name))+' için erken; indirişi 3 saniyeye yavaşlat.'
+      :'✓ '+a.join('/')+' tekrar — böyle biterse sonraki seans '+K(nextWeight(mx,name))+'’a geçersin.';c=C.green;}
     else if(cn&&d>0){t='↑ Geçen seansa göre +'+d+' tekrar'+rows+' — ilerliyorsun.';c=C.green;}
     else if(cn&&d===0){t='= Geçen seansla aynı'+rows+'.'+(left>0?' Kalan setlerde +1 tekrar zorla.':'');c=C.teal;}
     else if(cn){t='↓ Geçen seansa göre '+d+' tekrar'+rows+'.'+(left>0?' Dinlenmeyi biraz uzat, kalan setlerde geçen seansın tekrarını hedefle.':'');c=C.amber;}
@@ -13465,7 +13618,7 @@ function prevSummary(prev,e,fromOtherDay,pg,te,dt){
       '<span class="gpmore">›</span>'+
       '<div class="gpk"><i>'+kick+'</i></div>'+
       (sub&&phase===1?'<span class="gpsub">'+sub+'</span>':'')+
-      '<div class="gpt">'+v.t+(phase===0?' <u>(hedef '+lo+'-'+hi+')</u>':'')+
+      '<div class="gpt">'+v.t+(phase===0&&!(v.plan&&(v.plan.k==='keep'||planMix(v.plan)))?' <u>(hedef '+lo+'-'+hi+')</u>':'')+
         (phase===0&&(e.r[0]!==lo||e.r[1]!==hi)
           ?'<span style="color:'+THC.c21+';font-weight:400"> · o seansta hedef '+lo+'-'+hi+
             ' idi, bugün '+e.r[0]+'-'+e.r[1]+'</span>':'')+
@@ -13490,23 +13643,17 @@ function prevSummary(prev,e,fromOtherDay,pg,te,dt){
    bağlamında gösteriyor: karar, motorun gerekçesi, kural ve geçen seansın
    set dökümü. Yeni içerik üretilmiyor — mevcut metinler tek yerde toplanıyor. */
 var nyOpen=null;
+var NYHEAD={top:'AĞIRLIĞI ARTIR',rir:'AĞIRLIĞI ARTIR',dl:'DELOAD',floor:'DÜŞEN SETTE GERİ İN',drop:'GÜCÜN DÜŞÜYOR',
+  cap:'ÜST SINIRDASIN',stage:'KADEMELİ GEÇİŞ',rep:'İLERLİYORSUN',flat:'AYNI SEVİYE'};
 function nyPanel(name){
   var dt=dtOf(cur)||planOf(cur),e=tgtFor(name,cur)||EXTGT[name];
   if(!e)return '';
   var pg=progression(name,dt,cur);   /* v67: yedek günden karar üretilmez · v70: yalnız bugünden ÖNCEKİ seanslar */
   var prev=prevSession(name,cur,dt),xd=false;
   if(!prev){prev=prevSession(name,cur);xd=!!prev;}
-  var lo=e.r[0],hi=e.r[1],floor=Math.max(1,lo-2),inc=incFor(name);
-  /* Kademeli geçiş uyarısı v55'te "tekrar etmesin" diye kaldırılmıştı, ama yanlış
-     yerden: motor sadece "artır" derken konuşuyor. Aralık içindeyken (36×10/10/8
-     gibi) motor susuyor, o zaman uyarı hiçbir yerde görünmüyordu — oysa bir sonraki
-     kademe her durumda yazılı ve büyük sıçrama olduğu o an belli. Artık kendi
-     bölümü var ve her zaman çıkıyor; motor mesajında da geçiyorsa oradan
-     ayıklanıyor, iki kez okumuyorsun. */
-  var baseKg=(pg&&pg.kg!=null)?pg.kg
-    :((prev&&prev.sets.length)?Math.max.apply(null,prev.sets.map(function(s){return s.kg;})):null);
+  var lo=e.r[0],hi=e.r[1],inc=incFor(name);
+  var baseKg=(pg&&pg.kg!=null)?pg.kg:((prev&&prev.sets.length)?maxKg(prev.sets):null);
   var nxKg=(baseKg!=null)?nextWeight(baseKg,name):null;
-  var sNote=(baseKg!=null)?stagedNote(baseKg,nxKg,name):'';
   var o='<div class="nybox" id="nybox">'+
     '<button class="mx" data-a="nyclose" aria-label="Kapat">×</button>'+
     '<div class="nyhd"><h3>'+esc(name)+'</h3>'+
@@ -13514,30 +13661,18 @@ function nyPanel(name){
 
   if(pg&&pg.msg){
     var pc=pg.type==='up'?C.green:(pg.type==='ok'?C.teal:C.amber);
-    var pmsg=sNote?pg.msg.split(sNote).join(''):pg.msg;
-    o+='<div class="nysec"><div class="nyk" style="color:'+pc+'">'+
-      (pg.type==='up'?'AĞIRLIĞI ARTIR':(pg.type==='ok'?'İLERLİYORSUN':(pg.why==='dl'?'DELOAD':(pg.why==='floor'?'GERİ İN':'TAKILDIN'))))+'</div>'+
-      '<div class="nyt">'+pmsg+'</div>'+(pg.type==='stall'?stallChart(pg,'sny'):'')+'</div>';
-  }
-  if(sNote){
-    o+='<div class="nysec"><div class="nyk" style="color:'+C.amber+'">BÜYÜK SIÇRAMA</div>'+
-      '<div class="nyt">'+baseKg+' → <b>'+nxKg+' kg</b> '+
-      '(%'+Math.round((nxKg-baseKg)/baseKg*100)+'). Tek seansta yutulmayabilir. '+
-      '<b>İlk sette '+nxKg+' kg, kalan setlerde '+baseKg+' kg</b> ile başla. '+
-      'Sonraki seans iki set '+nxKg+', sonra üçü de. '+
-      'Uygulama bu girişi tanıyor — karışık kilo girdiğinde “yarım kaldı” demez, '+
-      'kaçıncı aşamada olduğunu yazar.</div></div>';
+    o+='<div class="nysec"><div class="nyk" style="color:'+pc+'">'+((pg.type==='ok'&&pg.why==='rir')?'İLERLİYORSUN':(NYHEAD[pg.why]||'DURUM'))+'</div>'+
+      '<div class="nyt">'+pg.msg+'</div>'+(pg.why==='flat'?stallChart(pg,'sny'):'')+'</div>';
   }
 
   o+='<div class="nysec"><div class="nyk">KURAL</div><div class="nyt">'+
-    'Ağırlık şu olunca artar: <b>'+topRule(name,hi)+'</b>. '+
-    'Aralığın üstünü aşma — '+hi+' gördüğün yerde dur, sonraki seans '+inc+' kg ekle. '+
-    'Yeni yükte tekrarların düşmesi normaldir; <b>'+floor+' tekrarın</b> (alt sınır − 2) '+
-    'altına inmediğin sürece devam et. Altına inersen yük fazla, bir kademe geri in.'+
+    'Ağırlık şu olunca artar: <b>'+topRule(name,hi)+'</b>. '+hi+' tekrarı görünce seti bitir. '+
+    'Yeni kiloda en az <b>'+NEW_MIN+' tekrar</b> çıkıyorsa o kiloda kal ve tırman; altına düşen sette eski kiloya dön, diğerleri kalsın.'+
+    (nxKg!=null?' Sıradaki kademe: <b>'+fkg(nxKg)+' kg</b> (%'+Math.round((nxKg-baseKg)/Math.max(1,baseKg)*100)+' fazla). '+
+      'Sıçrama büyük gelirse uygulama önce yalnız 1. seti geçirir.':'')+
     '</div></div>';
 
   if(prev&&prev.sets.length){
-    var pmax=Math.max.apply(null,prev.sets.map(function(s){return s.kg;}));
     o+='<div class="nysec"><div class="nyk">GEÇEN SEANS · '+fdate(prev.date).toUpperCase()+
       (prev.dt&&PROGRAM[prev.dt]?' · '+PROGRAM[prev.dt].short.toUpperCase():'')+
       (xd?' · BAŞKA GÜN':'')+'</div>';
@@ -13545,9 +13680,7 @@ function nyPanel(name){
       o+='<div class="nyrow"><i>'+(i+1)+'. set</i><span><b>'+fx(s.kg,s.kg%1?1:0)+
         ' kg</b> × '+s.rep+(s.rir!=null?' <i>· RIR '+s.rir+'</i>':'')+'</span></div>';
     });
-    o+='<div class="nyt" style="margin-top:8px;color:'+THC.c21+';font-size:12px">'+
-      'Bir sonraki kademe: <b>'+nextWeight(pmax,name)+' kg</b>'+
-      (sNote?' · yukarıdaki kademeli geçişe bak':'')+'</div></div>';
+    o+='</div>';
   }
   return o+'</div>';
 }
@@ -13763,10 +13896,11 @@ function refreshDayMetrics(){
     var cfg=map[k],v=r[k],bar=document.querySelector('[data-bar="'+k+'"]'),h=document.querySelector('[data-hint="'+k+'"]');
     if(!bar||!h)return;
     var p=v==null?0:clamp(v/cfg[0]*100);
-    var col=v==null?''+THC.c39+'':(cfg[2]?(v<=cfg[0]*1.08?cfg[1]:C.red):(p>=100?cfg[1]:p>=75?C.amber:C.orange));
+    var bal=balOK(k,cur,v,cfg[0]);
+    var col=v==null?''+THC.c39+'':(cfg[2]?(kcalOver(cur,v)?C.red:cfg[1]):((p>=100||bal)?cfg[1]:p>=75?C.amber:C.orange));
     bar.style.width=p.toFixed(0)+'%';bar.style.background=col;
     h.style.color=v==null?''+THC.c21+'':col;
-    h.textContent=v==null?'—':(cfg[2]?((v-cfg[0]>0?'+':'')+ti(v-cfg[0])+' kcal'):(v>=cfg[0]?'hedef tamam':ti(cfg[0]-v)+(cfg[3]?' '+cfg[3]:'')+' eksik'));
+    h.textContent=v==null?'—':(cfg[2]?((v-cfg[0]>0?'+':'')+ti(v-cfg[0])+' kcal'):(v>=cfg[0]?'hedef tamam':(bal?'haftaya göre tamam':ti(cfg[0]-v)+(cfg[3]?' '+cfg[3]:'')+' eksik')));
   });
   var mk=document.querySelector('[data-mk]');
   if(mk){var kc=(r.p||0)*4+(r.c||0)*4+(r.f||0)*9;mk.textContent=kc?ti(kc)+' kcal':'—';}
@@ -13778,14 +13912,14 @@ function refreshEx(name){
   var e=null;planEx(planOf(cur),cur).forEach(function(x){if(x.n===name)e=x;});
   if(!e)return;
   var row=document.querySelector('[data-ex="'+cssq(name)+'"]');if(!row)return;
-  var exm=!!exmOf(cur),ev=evalEx((D(cur).ex||{})[name],tgtOn(e,cur),exm?null:prevSess(name,cur));
+  var exm=!!exmOf(cur),ev=evalEx((D(cur).ex||{})[name],tgtOn(e,cur),exm?null:prevSess(name,cur),cur);
   var b=row.querySelector('[data-badge]');
   if(b&&!exm){b.textContent=ev.label;b.style.color=ev.color;b.style.background=ev.bg;}
   var vo=row.querySelector('[data-vol]');if(vo)vo.innerHTML='hacim <b>'+ti(ev.vol)+'</b> kg';
   var p=exm?null:prevSess(name,cur),tr=row.querySelector('[data-trend]');
   if(tr){
     if(p&&ev.vol>0){var d=(ev.vol-p.vol)/p.vol*100;
-      tr.innerHTML='<span style="color:'+(d>1?C.green:d<-1?C.orange:''+THC.c21+'')+'"><b>'+(d>0?'+':'')+d.toFixed(0)+'%</b> hacim</span>';}
+      tr.innerHTML='<span style="color:'+(d>1?C.green:(d<-1&&!ev.up)?C.orange:''+THC.c21+'')+'"><b>'+(d>0?'+':'')+d.toFixed(0)+'%</b> hacim</span>';}
     else tr.innerHTML='';}
   var se=document.querySelector('[data-sess]');if(se)se.innerHTML=sessionLine(cur,planOf(cur));
 }
@@ -14224,9 +14358,8 @@ app.addEventListener('click',function(ev){
     while(ak.length<=ixk)ak.push({kg:null,rep:null});
     var base=ak[ixk].kg;
     if(base==null){
-      var sk2=(ixk>0&&ak[ixk-1].kg!=null)?ak[ixk-1].kg:null;
-      if(sk2==null){var pk=prevSess(exk.n,cur);sk2=pk&&pk.sets[ixk]?pk.sets[ixk].kg:null;}
-      base=sk2!=null?sk2:0;
+      var sk2=phSet(ixk,ak,prevSess(exk.n,cur),dayPlan(exk.n,cur));
+      base=sk2&&sk2.kg!=null?sk2.kg:0;
       ak[ixk].kg=base;
     } else {
       /* TUTARSIZLIK: +/- düğmesi kgStep() ile kiloya göre adım atıyordu (2.5 / 5),
@@ -14279,9 +14412,10 @@ app.addEventListener('click',function(ev){
     var arr=rr3.ex[ex2.n]=rr3.ex[ex2.n]||[];
     while(arr.length<=ix3)arr.push({kg:null,rep:null});
     if(arr[ix3].kg==null||arr[ix3].rep==null){
-      var src=(ix3>0&&arr[ix3-1].kg!=null)?arr[ix3-1]:null;
-      if(!src){var pv2=prevSess(ex2.n,cur);src=pv2&&pv2.sets[ix3]?pv2.sets[ix3]:null;}
-      if(src){if(arr[ix3].kg==null)arr[ix3].kg=src.kg;if(arr[ix3].rep==null)arr[ix3].rep=src.rep;}
+      var src=phSet(ix3,arr,prevSess(ex2.n,cur),dayPlan(ex2.n,cur));
+      /* v127: tekrar yalnız aynı kilodan doldurulur; 25 kg yazılan sete 20 kg'ın 12 tekrarı yazılmasın */
+      if(src){if(arr[ix3].kg==null)arr[ix3].kg=src.kg;if(arr[ix3].rep==null&&arr[ix3].kg===src.kg)arr[ix3].rep=src.rep;}
+      if(arr[ix3].kg!=null&&arr[ix3].rep==null){save(cur);gymPaint();toast(fkg(arr[ix3].kg)+' kg · tekrarı seç');return;}
     }
     if(arr[ix3].kg==null||arr[ix3].rep==null){toast('önce kg ve tekrar gir');return;}
     arr[ix3].d=!arr[ix3].d;
