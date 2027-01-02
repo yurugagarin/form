@@ -3172,6 +3172,10 @@ var CHANGES=[
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
  {d:'2027-01-02',
+  t:'Kalori önerisi kas kaybettirecek kadar düşmüyor (v129)',
+  y:['Plan bitişi yaklaşınca ya da geçince uygulama aşırı düşük kalori önerebiliyordu (denemede 530 kcal). Öneri artık en çok haftada 0.7 kg verdirecek kadar ve hiçbir zaman 1.500’ün altında değil; kalan fark için tarihi uzatmanı söylüyor. Plan süresi dolduysa kalori önerisi yok.',
+     'Adım önerisi açık ne olursa olsun +1.000 çıkıyordu, artık açığa göre (en çok +3.000).']},
+ {d:'2027-01-02',
   t:'Ağırlık artırmak için tek kural, göğüs presinde 3 dakika (v128)',
   y:['Her harekette aynı: ilk sette üst sınır, diğerlerinde en çok 2 eksik. 8-12 hareketlerde 12/10/10, 6-10 hareketlerde 10/8/8. Eskiden curl, triceps, yan kaldırış gibi hareketlerde bütün setlerde 12 istiyordu. (Benim kararım: hesap ve 26 haftalık deneme.)',
      'Eğik press, düz press ve squat dinlenmesi 2:30 → 3:00; row’lar ve makine omuz press 1:45 → 2:00. Araştırmada bench press’te 2 dakikada 3. setten sonra tekrar düşüyor, 3 dakikada ilk 3-4 set korunuyor.',
@@ -5639,7 +5643,7 @@ function projAt(pj,r,x){
 
 /* ============ v93 · DURUM VE ÖNERİ — tek kaynak ============
    gereken_bugün beklenen hızın bandı içindeyse → yolunda, değişiklik yok.
-   yavaş tarafta → açık = (gereken − beklenen)·1100 kcal/gün: önce adım, sonra kalori.
+   yavaş tarafta → açık = (gereken − beklenen)·1100 kcal/gün: önce adım, sonra kalori; en çok haftada RATE_MAX kg (v129).
    hızlı tarafta → yalnız bilgi. Takipsiz aranın içinde ve bitişinden sonraki 21 gün → öneri yok.
    Özet kartı, masaüstü kartı, otomatik hedef, Motivasyon ve rapor bunu okur. */
 function paceStatus(){
@@ -5659,11 +5663,21 @@ function paceStatus(){
   if(need>=lo-1e-9&&need<=hi+1e-9){o.type='ok';o.title='Yolunda, değişiklik yok';
     o.msg='Hedefe zamanında varmak için '+kcalOpen(need)+' gerekiyor; kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor. Fark ölçüm payının içinde: kalori de adım da aynı kalıyor.';}
   else if(need>hi){
-    var gapK=Math.round((need-pj.r0)*KCAL_PER_KG/7),stp=Math.max(1000,Math.round(gapK/KCAL_PER_1000_STEPS/1000)*1000);
-    var sug=Math.round((pj.kcalT-gapK)/10)*10;
-    o.type='slow';o.title='Yavaş — açık gerekiyor';o.gapK=gapK;o.steps=stp;o.sug=sug;o.delta=sug-pj.kcalT;
-    o.msg='Hedefe zamanında varmak için '+kcalOpen(need)+' gerekiyor; kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor — <b>'+gapK+' kcal</b> eksik. '+
-      'Önce adım: günlük <b>+'+ti(stp)+'</b> (1000 adım ≈ '+KCAL_PER_1000_STEPS+' kcal). Yetmezse kaloriyi <b>'+ti(sug)+'</b>’a çek.';}
+    /* v129 — ÖNERİ KAS KAYBETTİRMESİN. Gereken hız plan bitişi yaklaştıkça (ve geçince) sınırsız büyüyor, kalori
+       önerisi de onu izliyordu: 71'e varıp kiloyu koruyunca "kaloriyi 530'a çek" çıkıyordu, düğmesi hedefi değiştiriyordu.
+       Öneri artık en çok haftada RATE_MAX kg'a götürür, kalan fark tarihle kapanır; plan süresi dolduysa öneri yok.
+       Adım önerisi de hep +1.000 çıkıyordu (birim hatası); artık açığa göre, en çok +3.000. */
+    var late=need>RATE_MAX+1e-9,gapK=Math.max(0,Math.round((Math.min(need,RATE_MAX)-pj.r0)*KCAL_PER_KG/7)),
+      stp=Math.min(3000,Math.max(1000,Math.round(gapK/KCAL_PER_1000_STEPS)*1000)),sug=Math.max(KCAL_FLOOR,Math.round((pj.kcalT-gapK)/10)*10),cut=pj.kcalT-sug>=30;
+    if(rq.left<=0){o.type='end';o.title='Plan süresi doldu';
+      o.msg='Hedefe '+fx(rq.dw,1)+' kg kaldı. Kaloriyi bunun için kısma: yeni bir bitiş tarihi gir ya da sonraki döneme geç.';return o;}
+    o.type='slow';o.late=late;o.title=late?'Plan tarihi dar':'Yavaş — açık gerekiyor';o.gapK=gapK;o.steps=stp;
+    if(cut){o.sug=sug;o.delta=sug-pj.kcalT;}
+    o.msg=late
+      ?'Plan bitişine yetişmek için haftada '+fx(need,1)+' kg gerekiyor; '+RATE_MAX+' kg’ın üstü kas kaybı riskini artırır. '+
+        (cut?'Kaloriyi en fazla <b>'+ti(sug)+'</b>’e indir, kalan fark için plan bitişini ileri al.':'Kaloriyi kısma, plan bitişini ileri al.')
+      :'Hedefe zamanında varmak için '+kcalOpen(need)+' gerekiyor; kalori hedefinle '+kcalOpen(pj.r0)+' oluşuyor — <b>'+gapK+' kcal</b> eksik. '+
+        'Önce adım: günlük <b>+'+ti(stp)+'</b> (1000 adım ≈ '+KCAL_PER_1000_STEPS+' kcal). '+(cut?'Yetmezse kaloriyi <b>'+ti(sug)+'</b>’a çek.':'Kaloriyi daha fazla kısma; yetmezse plan bitişini ileri al.');}
   else{o.type='fast';o.title='Plandan hızlı';
     /* v127: "değişiklik gerekmiyor" ile "kas kaybı riski" aynı cümlede çelişiyordu. Hız RATE_MAX'in üstündeyse ve
        plana yetişmeye yer varsa ne kadar fazla yenebileceği yazılır; hedef kendiliğinden değişmez. */
@@ -5686,7 +5700,8 @@ function sgn2(v){return v==null?'—':((v>0?'+':(v<0?'−':''))+fx(Math.abs(v),2
 var KCAL_PER_KG=7700;
 /* v93: öneri paceStatus'ta — gereken hız projeksiyon bandıyla kıyaslanır,
    açık önce ADIM (1000 adım ≈ 35 kcal), yetmezse kalori olarak önerilir. */
-var RATE_MAX=0.7;            /* haftada bundan hızlısı kas maliyeti getirir (yalnız bilgi) */
+var RATE_MAX=0.7;            /* haftada bundan hızlısı kas maliyeti getirir; v129: kalori önerisi bunu aşmaz */
+var KCAL_FLOOR=1500;         /* uygulama bunun altında kalori önermez (v129, tedbir) */
 var KCAL_PER_1000_STEPS=35;
 /* ============ DELOAD ============ */
 /* v94 — 0 = deload kapalı. TARİH KİLİDİ: 19 Eki (hafta 10) öncesi hiçbir hafta deload değildi
@@ -7958,7 +7973,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v128 · 2 Oca 2027';
+var APPVER='v129 · 2 Oca 2027';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -11181,7 +11196,7 @@ function motJourneyCard(){
     (ahead?' — kilo takvimin önünde.':'.');
   var pace='';
   if(j.act!=null&&j.req!=null){
-    var stJ=paceStatus(),ok=!!(stJ&&(stJ.type==='ok'||stJ.type==='fast'||stJ.type==='goal'));   /* v93: renk durum motorundan */
+    var stJ=paceStatus(),ok=!!(stJ&&(stJ.type==='ok'||stJ.type==='fast'||stJ.type==='goal'||stJ.type==='end'));   /* v93: renk durum motorundan */
     pace='<div class="mjpace">'+
       '<div><i>Hızın</i><b style="color:'+(ok?C.green:C.orange)+'">'+sgn2(j.act)+'<span>kg/hf</span></b></div>'+
       '<div><i>Gereken</i><b>'+sgn2(j.req)+'<span>kg/hf</span></b></div>'+
@@ -11640,8 +11655,9 @@ function report(){
     ' (k='+fx(rqR.k,0)+' kcal/kg'+(rqR.brk?', '+rqR.brk+' gün planlı ara düşüldü':'')+')\n';
   var pjR=stR&&stR.pj;
   if(pjR&&pjR.ok){
-    var dsR={ok:'Yolunda, değişiklik yok',fast:'Plandan hızlı — '+(stR.extra?'günde yaklaşık '+stR.extra+' kcal fazla yense de plana yetişiliyor':'değişiklik gerekmiyor'),hold:'Planlı ara — öneri yok',goal:'Hedefe ulaşıldı'}[stR.type]||
-      (stR.type==='slow'?'Yavaş — günde ~'+stR.gapK+' kcal açık eksik: önce günlük +'+stR.steps+' adım, yetmezse kalori '+stR.sug:stR.title);
+    var dsR={ok:'Yolunda, değişiklik yok',fast:'Plandan hızlı — '+(stR.extra?'günde yaklaşık '+stR.extra+' kcal fazla yense de plana yetişiliyor':'değişiklik gerekmiyor'),hold:'Planlı ara — öneri yok',goal:'Hedefe ulaşıldı',end:'Plan süresi doldu — kalori önerisi yok'}[stR.type]||
+      (stR.type==='slow'?(stR.late?'Plan tarihi dar — gereken hız haftada '+RATE_MAX+' kg’ın üstünde; kalori en fazla '+(stR.sug||pjR.kcalT)+', kalan fark için bitiş ileri alınmalı'
+        :'Yavaş — günde ~'+stR.gapK+' kcal açık eksik: önce günlük +'+stR.steps+' adım'+(stR.sug?', yetmezse kalori '+stR.sug:'')):stR.title);
     o+='Projeksiyon (42 gün, '+pjR.kcalT+' kcal): '+fx(pjR.goal,0)+' kg ≈ '+(pjR.eta?flong(pjR.eta.d):'bu kaloriyle ulaşılmıyor')+
       ' (bant '+(pjR.etaFast?fdate(pjR.etaFast.d):'—')+' – '+(pjR.etaSlow?fdate(pjR.etaSlow.d):'ulaşılmıyor')+') · plan bitişi '+fdate(pjR.planEnd)+
       ' → Durum: '+dsR+'\n';
