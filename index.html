@@ -3172,6 +3172,10 @@ var CHANGES=[
    günlüğü değil. Daha → Uygulama ekranından okunur. */
 var RELEASES=[
  {d:'2027-01-02',
+  t:'Tekrar listesi 12’de bitiyor (v130)',
+  y:['Set girerken açılan listede 12’nin üstü yok. Eski günlerde yazdığın 13-15 tekrarlar olduğu gibi duruyor.',
+     'Geçen sefer aynı kiloda 14 yapıp bugün 12’de durman gerileme sayılmıyor.']},
+ {d:'2027-01-02',
   t:'Kalori önerisi kas kaybettirecek kadar düşmüyor (v129)',
   y:['Plan bitişi yaklaşınca ya da geçince uygulama aşırı düşük kalori önerebiliyordu (denemede 530 kcal). Öneri artık en çok haftada 0.7 kg verdirecek kadar ve hiçbir zaman 1.500’ün altında değil; kalan fark için tarihi uzatmanı söylüyor. Plan süresi dolduysa kalori önerisi yok.',
      'Adım önerisi açık ne olursa olsun +1.000 çıkıyordu, artık açığa göre (en çok +3.000).']},
@@ -5061,6 +5065,9 @@ function exCmp(name,d,dt,need){
   if(!ref||!ref.sets.length)return {st:'new'};
   var k=Math.min(need||cur.length,ref.sets.length,cur.length);
   var a=cur.slice(0,k),b=wSets(ref.sets).slice(0,k);
+  /* v130: tekrar 12'de bitiyor; aynı kiloda geçen seferin 14'ünden 12'ye inmek gerileme değil */
+  if(d>=V127){var rm=repMax(tgtFor(name,d));
+    b=b.map(function(s,i){return (s.kg===a[i].kg&&s.rep>rm)?{kg:s.kg,rep:Math.max(rm,Math.min(s.rep,a[i].rep)),rir:s.rir}:s;});}
   var ea=avgE1(a),eb=avgE1(b);
   if(ea==null||!(eb>0))return {st:'new'};
   var pct=(ea/eb-1)*100;
@@ -6689,7 +6696,7 @@ function exRow(e,r){
   var boxes='';
   for(var i=0;i<count;i++){
     var s=sets[i]||{kg:null,rep:null};
-    var ph=phSet(i,sets,prev,pl);
+    var ph=phSet(i,sets,prev,pl,repMax(e));
     boxes+='<div class="setbox'+((s.kg!=null||s.rep!=null)?' filled':'')+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+
       '<input data-s="kg" inputmode="decimal" placeholder="'+(ph&&ph.kg!=null?ph.kg:'kg')+'" value="'+(s.kg==null?'':s.kg)+'">'+
       '<span class="x">×</span>'+
@@ -7111,7 +7118,7 @@ function incFor(name){var v=EXINC[name];return v||2.5;}
    · Sıradaki kiloda yedeğiyle birlikte NEW_MIN + 1 tekrar beklenmiyorsa "artır" denmez (tek kol kablo 5 → 10).
    NEW_MIN = 4 araştırma değil, karar: 8 ve altı tekrar kas için 8-12 ile benzer (Lopez 2021);
    1-3 tekrarlık setler için böyle bir dayanak yok. */
-var NEW_MIN=4,RETRY_SS=4,V127='2027-01-02';
+var NEW_MIN=4,RETRY_SS=4,V127='2027-01-02',REP_TOP=12;
 /* yan kaldırışta kolun kendi ağırlığı da kaldırılıyor (ele indirgenmiş, kol başına ~2 kg) */
 var ARMKG={'Oturarak dambıl yan kaldırış':4,'Kablo yan kaldırış':2,'Tek kol kablo yan kaldırış':2};
 /* s setinden sonra `to` kiloda ilk sette çıkması beklenen tekrar (Epley; RIR yedek tekrar sayılır, yazılmamışsa hedef 2) */
@@ -7973,7 +7980,7 @@ function syncCard(){
 }
 
 /* ============ SALON MODU (telefon) ============ */
-var APPVER='v129 · 2 Oca 2027';
+var APPVER='v130 · 2 Oca 2027';
 var MODEKEY='emre:form:mode', forceMode=null, gTab='w', exIdx=0, dtPick=false;
 var timer={endAt:0,total:0,name:'',iv:null,done:false,mini:false};
 var RESTKEY='emre:form:rest';
@@ -8283,9 +8290,10 @@ function gymWorkout(){
     var done=!!st2.d,filled=st2.kg!=null&&st2.rep!=null;
     if(filled)anyFilled=true;
     /* v127 öneri: bugünün planındaki kilo; plan yoksa üstteki set, o da yoksa geçen seansın aynı seti */
-    var ph=phSet(i,sets,prev,pl);
+    var ph=phSet(i,sets,prev,pl,repMax(e));
     var opts='<option value="">'+(ph&&ph.rep!=null&&(st2.kg==null||st2.kg===ph.kg)?ph.rep:((ph&&ph.rr)||(e.r[0]+'-'+e.r[1])))+'</option>';
-    for(var q=1;q<=30;q++)
+    /* v130: liste repMax'ta biter; eskiden yazılmış daha yüksek tekrar seçili kalsın diye listeye eklenir */
+    for(var q=1,qm=repMax(e);q<=30;q++)if(q<=qm||st2.rep===q)
       opts+='<option value="'+q+'"'+(st2.rep===q?' selected':'')+'>'+q+'</option>';
     rows+='<div class="gset'+(done?' done':'')+'" data-i="'+i+'">'+
       '<span class="num">'+(i+1)+'</span>'+
@@ -13518,7 +13526,13 @@ function dayPlan(name,d){
 }
 /* i. set için öneri: plana uyuyorsan plandaki kilo, uymuyorsan üstteki set; plan yoksa geçen seansın aynı seti.
    Yeni kiloda 4 tekrarın altında kalındıysa sıradaki set eski kilo. */
-function phSet(i,sets,prev,pl){
+/* v130: girilebilecek en yüksek tekrar. 12; o günün programında hedef daha yüksekse (eski günler, 15-20) o. */
+function repMax(e){return Math.max(REP_TOP,e&&e.r?e.r[1]:0);}
+function phSet(i,sets,prev,pl,cap){
+  var x=phSet0(i,sets,prev,pl);
+  return (x&&cap&&x.rep>cap)?{kg:x.kg,rep:cap,rr:x.rr}:x;   /* geçen seferin 14'ü bugüne 12 olarak önerilir */
+}
+function phSet0(i,sets,prev,pl){
   var up=null,uj=i-1,pv=(prev&&prev.sets&&prev.sets[i])||null;
   while(uj>=0&&!(sets[uj]&&sets[uj].kg!=null))uj--;
   if(uj>=0)up=sets[uj];
@@ -13592,7 +13606,7 @@ function liveVerdict(name,te,prev,pg){
     all.forEach(function(s,i){
       if(!s||s.kg==null||s.rep==null||s.kg!==mx)return;
       var ps=prev.sets[i];if(!ps||ps.kg!==mx)return;
-      d+=s.rep-ps.rep;cn++;a.push(s.rep);b.push(ps.rep);});
+      d+=s.rep-Math.max(Math.min(ps.rep,repMax({r:[lo,hi]})),Math.min(ps.rep,s.rep));cn++;a.push(s.rep);b.push(ps.rep);});
     var allTop=topDone(name,atMx,hi,1);
     var rows=cn?' ('+a.join('/')+' tekrar · geçen '+b.join('/')+')':'';
     if(plan!=null&&plan>pk&&!allTop){t='Bugün <b>'+K(plan)+'</b> önerilmişti, '+K(mx)+'’dasın'+rows+'.'+(left>0?' Sonraki sette '+K(plan)+' dene.':'');c=C.amber;}
@@ -14390,7 +14404,7 @@ app.addEventListener('click',function(ev){
     while(ak.length<=ixk)ak.push({kg:null,rep:null});
     var base=ak[ixk].kg;
     if(base==null){
-      var sk2=phSet(ixk,ak,prevSess(exk.n,cur),dayPlan(exk.n,cur));
+      var sk2=phSet(ixk,ak,prevSess(exk.n,cur),dayPlan(exk.n,cur),repMax(exk));
       base=sk2&&sk2.kg!=null?sk2.kg:0;
       ak[ixk].kg=base;
     } else {
@@ -14444,7 +14458,7 @@ app.addEventListener('click',function(ev){
     var arr=rr3.ex[ex2.n]=rr3.ex[ex2.n]||[];
     while(arr.length<=ix3)arr.push({kg:null,rep:null});
     if(arr[ix3].kg==null||arr[ix3].rep==null){
-      var src=phSet(ix3,arr,prevSess(ex2.n,cur),dayPlan(ex2.n,cur));
+      var src=phSet(ix3,arr,prevSess(ex2.n,cur),dayPlan(ex2.n,cur),repMax(ex2));
       /* v127: tekrar yalnız aynı kilodan doldurulur; 25 kg yazılan sete 20 kg'ın 12 tekrarı yazılmasın */
       if(src){if(arr[ix3].kg==null)arr[ix3].kg=src.kg;if(arr[ix3].rep==null&&arr[ix3].kg===src.kg)arr[ix3].rep=src.rep;}
       if(arr[ix3].kg!=null&&arr[ix3].rep==null){save(cur);gymPaint();toast(fkg(arr[ix3].kg)+' kg · tekrarı seç');return;}
